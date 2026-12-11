@@ -11,6 +11,29 @@ from impute import parameters
 from model import Model
 
 
+def time_older_than(ts, proposed_time, descendant_ids):
+    """Honor a partial order in uncalibrated tree time before selecting donor states.
+
+    A negative proposed time represents the ordinary arrival rank. A named
+    descendant raises the floor. Both WGS and previously added array identifiers
+    are accepted; the resulting placement asserts a time constraint only.
+    """
+    if not descendant_ids:
+        return proposed_time
+    wanted = set(descendant_ids)
+    times = {}
+    for individual in ts.individuals():
+        metadata = individual.metadata
+        label = metadata.get("array_id", metadata.get("variant_data_sample_id"))
+        if label in wanted:
+            if label in times:
+                raise ValueError(f"Ambiguous descendant ID {label}")
+            times[label] = max(ts.nodes_time[individual.nodes])
+    if wanted != times.keys():
+        raise ValueError(f"Unknown descendant IDs: {sorted(wanted - times.keys())}")
+    return max(proposed_time, float(np.nextafter(max(times.values()), np.inf)))
+
+
 def eligible_view(ts, child_time):
     """Restrict copying to nodes strictly older than the query; preserve node IDs via a map."""
     if np.min(ts.nodes_time) > child_time:

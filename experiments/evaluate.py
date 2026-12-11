@@ -121,6 +121,7 @@ def main():
             and np.isfinite(ds).all()
             and ((gt >= 0) & (gt <= 2)).all()
         )
+        assert label not in profiles, f"Duplicate method entry: {label}"
         for group, mask in bins.items():
             rows.append(
                 dict(
@@ -164,7 +165,9 @@ def main():
     if (W / "coupled.npz").exists():
         gp = np.load(W / "coupled.npz")["gp"]
         add("coupled", dosage(gp), gp.argmax(axis=-1), gp)
-    for p in sorted([*W.glob("donor-*.npz"), *W.glob("soft-*.npz")]):
+    for p in sorted(
+        [*W.glob("donor-*.npz"), *W.glob("soft-*.npz"), *W.glob("emission-*.npz")]
+    ):
         gp = np.load(p)["gp"]
         add(p.stem, dosage(gp), gp.argmax(axis=-1), gp)
     for p in sorted(W.glob("ensemble-*.npz")):
@@ -183,7 +186,7 @@ def main():
         if p.name.startswith(
             (
                 "viterbi-",
-                "frozen-",
+                "frozen-observed-",
                 "guided-",
                 "patch-",
                 "cohort-thread-",

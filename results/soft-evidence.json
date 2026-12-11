@@ -1,0 +1,22 @@
+[
+  {
+    "method": "soft-shared-0",
+    "nonzero_peer_log_odds": 15919,
+    "conflict_with_observed": 166
+  },
+  {
+    "method": "soft-shared-0.5",
+    "nonzero_peer_log_odds": 15919,
+    "conflict_with_observed": 166
+  },
+  {
+    "method": "soft-shared-1.0",
+    "nonzero_peer_log_odds": 15919,
+    "conflict_with_observed": 166
+  },
+  {
+    "method": "soft-permuted-0.5",
+    "nonzero_peer_log_odds": 15597,
+    "conflict_with_observed": 1746
+  }
+]

@@ -22,7 +22,6 @@ def rows_for_locus(label, q, truth, comparison, models):
         reference = references[kind]
         err = ((p - y) ** 2).mean(axis=1)
         err_ref = ((reference - y) ** 2).mean(axis=1)
-        # Cast before squaring: a maximum of 4 fits comfortably in the int8 hard-call dtype.
         diff = np.sqrt(err[boot].mean(axis=1)) - np.sqrt(err_ref[boot].mean(axis=1))
         lo, hi = np.quantile(diff, [0.025, 0.975])
         rows.append(
@@ -85,6 +84,22 @@ def main():
             ):
                 if (w / f"{f}.npy").exists():
                     models.append((f, "dosage", np.load(w / f"{f}.npy")))
+            if (w / "beagle-full-10000-cohort.vcf.gz").exists():
+                full_bg = beagle(w / "beagle-full-10000-cohort.vcf.gz", q)
+                full_models = [
+                    item
+                    for item in models
+                    if item[0].startswith(
+                        ("cohort-", "full-cohort-", "retrospective-", "frozen-refit-")
+                    )
+                ]
+                if full_models:
+                    full_models.append(("beagle", "hard", full_bg[1]))
+                    r, c = rows_for_locus(
+                        "primary-full-cohort", q, y, full_bg, full_models
+                    )
+                    rows.extend(r)
+                    confusion.extend(c)
         else:
             root = w / "second-locus"
             q = dict(np.load(root / "query.npz"))

@@ -27,4 +27,23 @@ For the short benchmark, run the first four data preparation steps in the script
 | `work/ensemble/draw-*.trees` | Separate realizations of sequential posterior copying paths |
 | `results/` | Versioned calibration, accuracy, uncertainty, timing and integrity checks |
 
+For a declared older accession, `time_older_than(ts, arrival_time, descendant_ids)` computes a strict time floor from WGS or array identifiers; pass the resulting time to `thread_batch`. The [chronology control](experiments/age_check.py) exercises late insertion and the older-donor restriction.
+
 A single tree sequence stores a hard allele state for each sample at each site. Use the sidecar for dosages and uncertainty. Join it to the tree by array accession and genomic position. WGS and array observations of the 50 shared accessions have distinct individuals in the restored tree. For evaluation, use the donor-pruned benchmark outputs.
+
+To look up the posterior dosages for one accession in genomic order:
+
+```python
+import numpy as np
+import tskit
+
+ts = tskit.load("work/rice-arg-hdra.trees")
+with np.load("work/resolved-frozen.npz") as s:
+    row = s["names"].tolist().index("IRGC122095")
+    positions = s["pos"]
+    ref_alt = s["alleles"]
+    expected_alt_copies = s["alt_probability"][row].astype("f4").sum(axis=0)
+    assert np.array_equal(positions, ts.sites_position)
+```
+
+Array-branch mutation metadata in the restored tree records `array_genotype` or `imputed` evidence. An observed heterozygote has measured diploid genotype and inferred haplotype phase. The sidecar distinguishes every actually typed call from a subsequent update, including inputs that agree with the copied path and require no mutation row.

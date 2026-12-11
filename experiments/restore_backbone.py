@@ -36,9 +36,19 @@ def main(data=Path("../rice-data")):
     desired = decode(chosen, array_nodes, q["alleles"])
     tables = original.dump_tables()
     new_ids = []
+    with np.load(w / "resolved-frozen.npz") as sidecar:
+        raw_call = {
+            name: phase
+            for name, phase in zip(
+                sidecar["names"], sidecar["observed_phase"], strict=True
+            )
+        }
+        chip_index = {int(site): k for k, site in enumerate(sidecar["ids"])}
+    observed = []
     for individual in chosen.individuals():
         if "array_id" in individual.metadata:
             ind = tables.individuals.add_row(metadata=individual.metadata)
+            observed.extend(raw_call[individual.metadata["array_id"]])
             for u in individual.nodes:
                 row = chosen.node(u)
                 new_ids.append(
@@ -74,16 +84,27 @@ def main(data=Path("../rice-data")):
         zip(parents, decode(original, parents, q["alleles"], isolated_as_missing=False))
     )
     nm = 0
-    for node, want, pieces in zip(new_ids, desired, attachments, strict=True):
+    observed_mutations = 0
+    for node, want, pieces, phase in zip(
+        new_ids, desired, attachments, observed, strict=True
+    ):
         current = np.full(original.num_sites, -1, dtype="i1")
         for left, right, parent in pieces:
             current[left:right] = genotypes[parent][left:right]
         assert np.all(current >= 0)
         for s in np.flatnonzero(current != want):
+            j = chip_index.get(int(s))
+            measured = j is not None and phase[j] >= 0
+            tag = (
+                b'{"evidence":"array_genotype"}'
+                if measured
+                else b'{"evidence":"imputed"}'
+            )
             tables.mutations.add_row(
-                site=s, node=node, derived_state=q["alleles"][s, want[s]]
+                site=s, node=node, derived_state=q["alleles"][s, want[s]], metadata=tag
             )
             nm += 1
+            observed_mutations += int(measured)
         genotypes[node] = want
     tables.sort()
     tables.build_index()
@@ -130,6 +151,8 @@ def main(data=Path("../rice-data")):
         original_edges=original.num_edges,
         added_edges=result.num_edges - original.num_edges,
         new_mutations=nm,
+        corrections_at_called_array_sites=observed_mutations,
+        corrections_at_imputed_genotypes=nm - observed_mutations,
         verified_wgs_sites=original.num_sites,
         bytes=final.stat().st_size,
         sha256=hashlib.sha256(final.read_bytes()).hexdigest(),

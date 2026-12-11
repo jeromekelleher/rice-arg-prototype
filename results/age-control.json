@@ -1,5 +1,10 @@
 {
   "synthetic_time": 2.6267285738605148e-05,
+  "hypothetical_descendants": [
+    "ERS467753",
+    "IRGC122095"
+  ],
+  "latest_allowed_time_floor": 5e-324,
   "eligible_nodes": 15005,
   "total_nodes": 53075,
   "excluded_younger_samples": 38070,

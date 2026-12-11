@@ -20,6 +20,8 @@ for scenario in thin cohort cohort-thin; do scripts/beagle.sh full 10000 "$scena
 scripts/beagle.sh distant
 "$model_python" experiments/wgs_control.py
 "$model_python" experiments/coupling.py
+"$data_python" experiments/array_emissions.py extract
+"$model_python" experiments/array_emissions.py fit
 "$model_python" experiments/donor_models.py
 "$model_python" experiments/panel_sizes.py
 "$data_python" experiments/second_locus.py prepare
@@ -40,6 +42,7 @@ scripts/beagle.sh distant
 "$model_python" experiments/frozen_refit.py
 "$model_python" experiments/restore_backbone.py
 TSLS_PYTHON="$model_python" scripts/path-ensemble.sh
+"$model_python" experiments/path_convergence.py --draws 32
 "$model_python" experiments/evaluate.py
 "$model_python" experiments/diagnostics.py
 "$model_python" experiments/comparability.py

@@ -59,6 +59,8 @@ def main():
         w / "resolved-frozen.npz",
         names=names,
         pos=q["pos"],
+        alleles=q["alleles"],
+        contig="2",
         ids=q["ids"],
         observed_phase=raw,
         updated_phase=updated,
