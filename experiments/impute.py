@@ -1,4 +1,5 @@
 """Predict WGS dosages and retain uncertainty separately from threaded tree sequences."""
+
 import argparse
 import csv
 import json
@@ -39,6 +40,7 @@ def run(scenario, workers):
     rate, error = parameters()
     raw, doses = observations(q, scenario)
     local = threading.local()
+
     def one(i):
         if not hasattr(local, "engine"):
             local.engine = Model(ts, alleles, rate, error)
@@ -49,20 +51,32 @@ def run(scenario, workers):
         path2 = path if np.array_equal(h, k) else engine.path(k)
         hard = path.matched_haplotype + path2.matched_haplotype
         return gp.astype("f4"), np.stack(phase), hard
+
     before = time.monotonic()
     with ThreadPoolExecutor(workers) as pool:
         gp, phase, hard = map(np.stack, zip(*pool.map(one, range(len(doses)))))
-    np.savez_compressed(f"work/{scenario}.npz", gp=gp, phase=phase, hard=hard,
-                        obs=raw, augmented=doses)
-    summary = dict(seconds=time.monotonic()-before, workers=workers, rate=rate, error=error,
-                   borrowed=int(((raw < 0) & (doses >= 0)).sum()), targets=len(doses))
-    Path(f"results/{scenario}-run.json").write_text(json.dumps(summary, indent=2)+"\n")
+    np.savez_compressed(
+        f"work/{scenario}.npz", gp=gp, phase=phase, hard=hard, obs=raw, augmented=doses
+    )
+    summary = dict(
+        seconds=time.monotonic() - before,
+        workers=workers,
+        rate=rate,
+        error=error,
+        borrowed=int(((raw < 0) & (doses >= 0)).sum()),
+        targets=len(doses),
+    )
+    Path(f"results/{scenario}-run.json").write_text(
+        json.dumps(summary, indent=2) + "\n"
+    )
     print(scenario, summary, flush=True)
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("scenario", choices=["observed","observed-borrow","thin","thin-borrow"])
+    p.add_argument(
+        "scenario", choices=["observed", "observed-borrow", "thin", "thin-borrow"]
+    )
     p.add_argument("--workers", type=int, default=2)
     args = p.parse_args()
-    run(args.scenario,args.workers)
+    run(args.scenario, args.workers)

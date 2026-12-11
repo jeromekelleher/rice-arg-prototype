@@ -1,4 +1,5 @@
 """Haplotype copying, with the unknown phases of a diploid array call integrated out."""
+
 import itertools
 
 import numpy as np
@@ -15,8 +16,10 @@ def phase_pairs(dose, ids, n_sites):
         yield h, h
         return
     if len(het) > 12:
-        raise ValueError("Exact phase enumeration is limited to 12 heterozygous markers")
-    for bits in itertools.product([0, 1], repeat=len(het)-1):
+        raise ValueError(
+            "Exact phase enumeration is limited to 12 heterozygous markers"
+        )
+    for bits in itertools.product([0, 1], repeat=len(het) - 1):
         first, second = h.copy(), h.copy()
         first[ids[het]] = [0, *bits]
         second[ids[het]] = 1 - first[ids[het]]
@@ -44,7 +47,9 @@ class Model:
         for h, k in phase_pairs(dose, ids, self.index.ts.num_sites):
             p, lh = self.probabilities(h)
             q, lk = (p, lh) if h is k else self.probabilities(k)
-            gps.append(np.stack([(1-p)*(1-q), p*(1-q)+(1-p)*q, p*q], axis=-1))
+            gps.append(
+                np.stack([(1 - p) * (1 - q), p * (1 - q) + (1 - p) * q, p * q], axis=-1)
+            )
             log_weights.append(lh + lk)
             phases.append((h, k))
         weights = np.exp(log_weights - np.max(log_weights))

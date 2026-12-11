@@ -1,4 +1,5 @@
 """Transplant the locked array placements onto the unchanged original WGS backbone."""
+
 import csv
 import hashlib
 import json
@@ -11,83 +12,133 @@ from thread import decode
 
 
 def main(data=Path("../rice-data")):
-    w=Path("work")
-    q=dict(np.load(w/"queries.npz"))
-    source=data/"chr2_first_10k.trees"
-    original=tskit.load(source)
-    benchmark=tskit.load(w/"panel.trees")
-    target_ids=set(q["ers"])
-    keep=np.concatenate([i.nodes for i in original.individuals()
-                         if i.metadata["variant_data_sample_id"] not in target_ids])
-    check,old_to_new=original.simplify(keep,map_nodes=True,filter_sites=False)
-    assert check.tables.equals(benchmark.tables,ignore_provenance=True)
-    node_map=np.full(benchmark.num_nodes,-1,dtype="i4")
-    old_ids=np.flatnonzero(old_to_new>=0)
-    node_map[old_to_new[old_ids]]=old_ids
-    chosen=tskit.load(w/"retrospective-0.0.trees")
+    w = Path("work")
+    q = dict(np.load(w / "queries.npz"))
+    source = data / "chr2_first_10k.trees"
+    original = tskit.load(source)
+    benchmark = tskit.load(w / "panel.trees")
+    target_ids = set(q["ers"])
+    keep = np.concatenate(
+        [
+            i.nodes
+            for i in original.individuals()
+            if i.metadata["variant_data_sample_id"] not in target_ids
+        ]
+    )
+    check, old_to_new = original.simplify(keep, map_nodes=True, filter_sites=False)
+    assert check.tables.equals(benchmark.tables, ignore_provenance=True)
+    node_map = np.full(benchmark.num_nodes, -1, dtype="i4")
+    old_ids = np.flatnonzero(old_to_new >= 0)
+    node_map[old_to_new[old_ids]] = old_ids
+    chosen = tskit.load(w / "retrospective-0.0.trees")
     # All target alleles and copying decisions are locked before reintroducing the 50 WGS samples.
-    array_nodes=np.arange(benchmark.num_nodes,chosen.num_nodes)
-    desired=decode(chosen,array_nodes,q["alleles"])
-    tables=original.dump_tables()
-    new_ids=[]
+    array_nodes = np.arange(benchmark.num_nodes, chosen.num_nodes)
+    desired = decode(chosen, array_nodes, q["alleles"])
+    tables = original.dump_tables()
+    new_ids = []
     for individual in chosen.individuals():
         if "array_id" in individual.metadata:
-            ind=tables.individuals.add_row(metadata=individual.metadata)
+            ind = tables.individuals.add_row(metadata=individual.metadata)
             for u in individual.nodes:
-                row=chosen.node(u)
-                new_ids.append(tables.nodes.add_row(flags=row.flags,time=row.time,individual=ind,
-                                                     metadata=row.metadata))
-    assert list(new_ids)==list(range(original.num_nodes,original.num_nodes+len(array_nodes)))
-    mapping=np.concatenate([node_map,new_ids])
-    attachments=[[] for _ in array_nodes]
-    parents=set()
+                row = chosen.node(u)
+                new_ids.append(
+                    tables.nodes.add_row(
+                        flags=row.flags,
+                        time=row.time,
+                        individual=ind,
+                        metadata=row.metadata,
+                    )
+                )
+    assert list(new_ids) == list(
+        range(original.num_nodes, original.num_nodes + len(array_nodes))
+    )
+    mapping = np.concatenate([node_map, new_ids])
+    attachments = [[] for _ in array_nodes]
+    parents = set()
     for e in chosen.edges():
-        if e.child<benchmark.num_nodes: continue
-        parent=mapping[e.parent]
-        tables.edges.add_row(e.left,e.right,parent,mapping[e.child])
-        attachments[e.child-benchmark.num_nodes].append(
-            (np.searchsorted(q["pos"],e.left),np.searchsorted(q["pos"],e.right),parent))
-        if e.parent<benchmark.num_nodes: parents.add(parent)
-    parents=sorted(parents)
-    genotypes=dict(zip(parents,decode(original,parents,q["alleles"],isolated_as_missing=False)))
-    nm=0
-    for node,want,pieces in zip(new_ids,desired,attachments,strict=True):
-        current=np.full(original.num_sites,-1,dtype="i1")
-        for l,r,p in pieces: current[l:r]=genotypes[p][l:r]
-        assert np.all(current>=0)
-        for s in np.flatnonzero(current!=want):
-            tables.mutations.add_row(site=s,node=node,derived_state=q["alleles"][s,want[s]])
-            nm+=1
-        genotypes[node]=want
-    tables.sort(); tables.build_index(); tables.compute_mutation_parents()
-    tables.provenances.add_row(record=json.dumps(dict(schema_version="1.0.0",
-        software=dict(name="rice-arg-prototype",version="1"),parameters=dict(
-        operation="append locked HDRA copy paths and reconcile observed and posterior genotype calls",
-        source_tree_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),
-        rate_units="synthetic batch order in uncalibrated tree time",
-        conditional_probabilities="retrospective-sidecar.npz"))))
-    tmp=w/"rice-arg-hdra.partial.trees"; final=w/"rice-arg-hdra.trees"
+        if e.child < benchmark.num_nodes:
+            continue
+        parent = mapping[e.parent]
+        tables.edges.add_row(e.left, e.right, parent, mapping[e.child])
+        attachments[e.child - benchmark.num_nodes].append(
+            (
+                np.searchsorted(q["pos"], e.left),
+                np.searchsorted(q["pos"], e.right),
+                parent,
+            )
+        )
+        if e.parent < benchmark.num_nodes:
+            parents.add(parent)
+    parents = sorted(parents)
+    genotypes = dict(
+        zip(parents, decode(original, parents, q["alleles"], isolated_as_missing=False))
+    )
+    nm = 0
+    for node, want, pieces in zip(new_ids, desired, attachments, strict=True):
+        current = np.full(original.num_sites, -1, dtype="i1")
+        for left, right, parent in pieces:
+            current[left:right] = genotypes[parent][left:right]
+        assert np.all(current >= 0)
+        for s in np.flatnonzero(current != want):
+            tables.mutations.add_row(
+                site=s, node=node, derived_state=q["alleles"][s, want[s]]
+            )
+            nm += 1
+        genotypes[node] = want
+    tables.sort()
+    tables.build_index()
+    tables.compute_mutation_parents()
+    tables.provenances.add_row(
+        record=json.dumps(
+            dict(
+                schema_version="1.0.0",
+                software=dict(name="rice-arg-prototype", version="1"),
+                parameters=dict(
+                    operation="append locked HDRA copy paths and reconcile observed and posterior genotype calls",
+                    source_tree_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),
+                    rate_units="synthetic batch order in uncalibrated tree time",
+                    conditional_probabilities="retrospective-sidecar.npz",
+                ),
+            )
+        )
+    )
+    tmp = w / "rice-arg-hdra.partial.trees"
+    final = w / "rice-arg-hdra.trees"
     tables.tree_sequence().dump(tmp)
-    result=tskit.load(tmp)
-    assert result.num_samples==original.num_samples+len(new_ids)
-    backbone=result.edges_child<original.num_nodes
-    for col in ("edges_left","edges_right","edges_child","edges_parent"):
-        np.testing.assert_array_equal(getattr(result,col)[backbone],getattr(original,col))
-    np.testing.assert_array_equal(result.nodes_time[:original.num_nodes],original.nodes_time)
-    audit_reference(original,result)
-    np.testing.assert_array_equal(decode(result,new_ids,q["alleles"]),desired)
+    result = tskit.load(tmp)
+    assert result.num_samples == original.num_samples + len(new_ids)
+    backbone = result.edges_child < original.num_nodes
+    for col in ("edges_left", "edges_right", "edges_child", "edges_parent"):
+        np.testing.assert_array_equal(
+            getattr(result, col)[backbone], getattr(original, col)
+        )
+    np.testing.assert_array_equal(
+        result.nodes_time[: original.num_nodes], original.nodes_time
+    )
+    audit_reference(original, result)
+    np.testing.assert_array_equal(decode(result, new_ids, q["alleles"]), desired)
     tmp.replace(final)
-    with (w/"rice-arg-hdra-samples.tsv").open("w") as f:
-        writer=csv.writer(f,delimiter="\t",lineterminator="\n");writer.writerow(["array_id","individual_id","node_0","node_1"])
+    with (w / "rice-arg-hdra-samples.tsv").open("w") as f:
+        writer = csv.writer(f, delimiter="\t", lineterminator="\n")
+        writer.writerow(["array_id", "individual_id", "node_0", "node_1"])
         for i in result.individuals():
-            if "array_id" in i.metadata:writer.writerow([i.metadata["array_id"],i.id,*i.nodes])
-    summary=dict(original_haplotypes=original.num_samples,array_haplotypes=len(new_ids),
-                 original_edges=original.num_edges,added_edges=result.num_edges-original.num_edges,
-                 new_mutations=nm,verified_wgs_sites=original.num_sites,bytes=final.stat().st_size,
-                 sha256=hashlib.sha256(final.read_bytes()).hexdigest())
-    Path("results/restored-backbone.json").write_text(json.dumps(summary,indent=2)+"\n")
+            if "array_id" in i.metadata:
+                writer.writerow([i.metadata["array_id"], i.id, *i.nodes])
+    summary = dict(
+        original_haplotypes=original.num_samples,
+        array_haplotypes=len(new_ids),
+        original_edges=original.num_edges,
+        added_edges=result.num_edges - original.num_edges,
+        new_mutations=nm,
+        verified_wgs_sites=original.num_sites,
+        bytes=final.stat().st_size,
+        sha256=hashlib.sha256(final.read_bytes()).hexdigest(),
+    )
+    Path("results/restored-backbone.json").write_text(
+        json.dumps(summary, indent=2) + "\n"
+    )
     print(summary)
 
 
-if __name__=="__main__":
+if __name__ == "__main__":
     main()
