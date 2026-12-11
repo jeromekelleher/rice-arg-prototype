@@ -83,14 +83,18 @@ def run_draws(first, stop):
                 npeer += stats["peer_segments"]
                 nseg += stats["segments"]
                 print(f"draw {draw + 1} completed batch {b + 1}", flush=True)
-            ts.dump(final)
+            tree_tmp = final.with_suffix(".partial.trees")
+            score_tmp = result.with_suffix(".partial.npz")
+            ts.dump(tree_tmp)
             np.savez_compressed(
-                result,
+                score_tmp,
                 ds=ds,
                 seconds=time.monotonic() - tick,
                 peer=npeer,
                 segments=nseg,
             )
+            tree_tmp.replace(final)
+            score_tmp.replace(result)
 
 
 def summarize(n_draws):
@@ -115,9 +119,9 @@ def summarize(n_draws):
             np.savez_compressed(
                 w / f"ensemble-{draw + 1}.npz", gp=(totals / (draw + 1)).astype("f4")
             )
-        Path("results/posterior-path-draws.json").write_text(
-            json.dumps(rows, indent=2) + "\n"
-        )
+    Path("results/posterior-path-draws.json").write_text(
+        json.dumps(rows, indent=2) + "\n"
+    )
 
 
 if __name__ == "__main__":

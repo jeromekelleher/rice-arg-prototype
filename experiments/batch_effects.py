@@ -19,11 +19,13 @@ def main():
     y = np.load(w / "truth.npy")[:, held]
     target = set(q["names"])
     initial = {}
-    for path in sorted((w / "full-cohort").glob("batch-*.npz")):
+    birth = {}
+    for batch, path in enumerate(sorted((w / "full-cohort").glob("batch-*.npz"))):
         with np.load(path) as a:
             names = list(a["names"])
             p = a["alt_probability"]
             initial.update({s: p[i] for i, s in enumerate(names) if s in target})
+            birth.update({s: batch for s in names if s in target})
     p = np.stack([initial[s] for s in q["names"]])
     base_hard = probabilities(p).argmax(axis=-1)[:, held]
     first_dosage = p.astype("f4").sum(axis=1)[:, held]
@@ -74,6 +76,25 @@ def main():
             )
         )
     write_csv("batch-effects.csv", rows)
+    # Compare the identical focal queries before any later observations are supplied.
+    arrival = np.array([birth[s] for s in q["names"]])
+    groups = []
+    for start in range(0, max(birth.values()) + 1, 4):
+        select = (arrival >= start) & (arrival < start + 4)
+        old = ((first_dosage[select].astype(float) - y[select]) ** 2).mean(axis=1)
+        fixed = ((fixed_raw[select].astype(float) - y[select]) ** 2).mean(axis=1)
+        groups.append(
+            dict(
+                first_batch=start + 1,
+                last_batch=start + 4,
+                accessions=int(select.sum()),
+                online_rmse=np.sqrt(old.mean()),
+                wgs_only_rmse=np.sqrt(fixed.mean()),
+                fixed_better=int((old > fixed).sum()),
+                ties=int((old == fixed).sum()),
+            )
+        )
+    write_csv("arrival-performance.csv", groups)
 
 
 if __name__ == "__main__":

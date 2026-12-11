@@ -72,6 +72,7 @@ def main():
                 "guided-observed-borrow-forward-10-0.04",
                 "patch-observed-borrow-forward-10",
                 "cohort-thread-hard",
+                "guided-cohort-hard",
                 "retrospective-hard-0.0",
                 "frozen-refit-hard",
             ):
@@ -90,7 +91,13 @@ def main():
                     item
                     for item in models
                     if item[0].startswith(
-                        ("cohort-", "full-cohort-", "retrospective-", "frozen-refit-")
+                        (
+                            "cohort-",
+                            "guided-cohort-",
+                            "full-cohort-",
+                            "retrospective-",
+                            "frozen-refit-",
+                        )
                     )
                 ]
                 if full_models:
