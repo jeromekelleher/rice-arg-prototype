@@ -1,0 +1,11 @@
+{
+  "sites": 1694,
+  "typed": 31,
+  "interval": [
+    1000019,
+    1019985
+  ],
+  "donor_haplotypes": 37970,
+  "original_sha256": "d85a111e700ed97f69a65e44e71b117817f8c047a1b741e2320f9d6e7885469e",
+  "input_concordance": 0.9735772357723578
+}

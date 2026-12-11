@@ -1,0 +1,16 @@
+{
+  "original_individuals": 19035,
+  "array_individuals": 1568,
+  "verified_array_genotypes": 256259,
+  "verified_paired_output_genotypes": 500000,
+  "original_haplotypes": 38070,
+  "array_haplotypes": 3136,
+  "original_edges": 247773,
+  "added_edges": 3151,
+  "new_mutations": 10837,
+  "corrections_at_called_array_sites": 10837,
+  "corrections_at_imputed_genotypes": 0,
+  "verified_wgs_sites": 10000,
+  "bytes": 15862132,
+  "sha256": "25def436263aa56aa5e280d7b52e87ad0ba466363d4d0df1aeb42163b70b0fc4"
+}

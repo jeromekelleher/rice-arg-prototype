@@ -1,0 +1,9 @@
+work/
+.venv/
+__pycache__/
+*.pyc
+*.trees
+*.vcz/
+*.bcf
+*.bcf.csi
+*.gz

@@ -1,0 +1,194 @@
+[
+  {
+    "draw": 0,
+    "seconds": 773.5108614850001,
+    "peer": 32,
+    "segments": 109
+  },
+  {
+    "draw": 1,
+    "seconds": 764.5720520919995,
+    "peer": 35,
+    "segments": 106
+  },
+  {
+    "draw": 2,
+    "seconds": 836.5558549429998,
+    "peer": 36,
+    "segments": 107
+  },
+  {
+    "draw": 3,
+    "seconds": 807.9298607569999,
+    "peer": 33,
+    "segments": 106
+  },
+  {
+    "draw": 4,
+    "seconds": 642.3001104570003,
+    "peer": 33,
+    "segments": 105
+  },
+  {
+    "draw": 5,
+    "seconds": 664.5769964030005,
+    "peer": 33,
+    "segments": 102
+  },
+  {
+    "draw": 6,
+    "seconds": 654.1648921160004,
+    "peer": 33,
+    "segments": 106
+  },
+  {
+    "draw": 7,
+    "seconds": 646.2602276569996,
+    "peer": 33,
+    "segments": 108
+  },
+  {
+    "draw": 8,
+    "seconds": 787.6352251790004,
+    "peer": 35,
+    "segments": 107
+  },
+  {
+    "draw": 9,
+    "seconds": 952.8810842780003,
+    "peer": 33,
+    "segments": 105
+  },
+  {
+    "draw": 10,
+    "seconds": 660.1964694520002,
+    "peer": 42,
+    "segments": 104
+  },
+  {
+    "draw": 11,
+    "seconds": 647.4313243530005,
+    "peer": 35,
+    "segments": 107
+  },
+  {
+    "draw": 12,
+    "seconds": 657.5621679160004,
+    "peer": 33,
+    "segments": 106
+  },
+  {
+    "draw": 13,
+    "seconds": 653.217192320999,
+    "peer": 35,
+    "segments": 106
+  },
+  {
+    "draw": 14,
+    "seconds": 665.538173076,
+    "peer": 36,
+    "segments": 107
+  },
+  {
+    "draw": 15,
+    "seconds": 629.7546359169992,
+    "peer": 36,
+    "segments": 105
+  },
+  {
+    "draw": 16,
+    "seconds": 645.4474534000001,
+    "peer": 27,
+    "segments": 108
+  },
+  {
+    "draw": 17,
+    "seconds": 656.559308715,
+    "peer": 29,
+    "segments": 109
+  },
+  {
+    "draw": 18,
+    "seconds": 858.565637355,
+    "peer": 36,
+    "segments": 105
+  },
+  {
+    "draw": 19,
+    "seconds": 1026.6408416249997,
+    "peer": 33,
+    "segments": 106
+  },
+  {
+    "draw": 20,
+    "seconds": 1017.5791176800003,
+    "peer": 35,
+    "segments": 109
+  },
+  {
+    "draw": 21,
+    "seconds": 731.0065132,
+    "peer": 37,
+    "segments": 105
+  },
+  {
+    "draw": 22,
+    "seconds": 652.5499598850001,
+    "peer": 34,
+    "segments": 115
+  },
+  {
+    "draw": 23,
+    "seconds": 608.5416303429993,
+    "peer": 35,
+    "segments": 108
+  },
+  {
+    "draw": 24,
+    "seconds": 2094.8567948520003,
+    "peer": 35,
+    "segments": 102
+  },
+  {
+    "draw": 25,
+    "seconds": 1740.917899086,
+    "peer": 36,
+    "segments": 108
+  },
+  {
+    "draw": 26,
+    "seconds": 972.8641911260002,
+    "peer": 29,
+    "segments": 109
+  },
+  {
+    "draw": 27,
+    "seconds": 644.105950266001,
+    "peer": 35,
+    "segments": 106
+  },
+  {
+    "draw": 28,
+    "seconds": 613.1591361049996,
+    "peer": 31,
+    "segments": 109
+  },
+  {
+    "draw": 29,
+    "seconds": 598.1663665489996,
+    "peer": 34,
+    "segments": 104
+  },
+  {
+    "draw": 30,
+    "seconds": 610.1394643549993,
+    "peer": 32,
+    "segments": 104
+  },
+  {
+    "draw": 31,
+    "seconds": 650.5768545980009,
+    "peer": 32,
+    "segments": 104
+  }
+]

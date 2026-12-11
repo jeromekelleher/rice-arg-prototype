@@ -1,0 +1,48 @@
+{
+  "label": "frozen-observed-forward-10",
+  "seconds": 45.98587732399983,
+  "batches": [
+    {
+      "segments": 20,
+      "peer_segments": 0,
+      "peer_span": 0.0,
+      "corrections": 36,
+      "untyped_corrections": 0,
+      "child_time": -1.0
+    },
+    {
+      "segments": 20,
+      "peer_segments": 0,
+      "peer_span": 0.0,
+      "corrections": 55,
+      "untyped_corrections": 0,
+      "child_time": -2.0
+    },
+    {
+      "segments": 20,
+      "peer_segments": 0,
+      "peer_span": 0.0,
+      "corrections": 71,
+      "untyped_corrections": 0,
+      "child_time": -3.0
+    },
+    {
+      "segments": 20,
+      "peer_segments": 0,
+      "peer_span": 0.0,
+      "corrections": 95,
+      "untyped_corrections": 0,
+      "child_time": -4.0
+    },
+    {
+      "segments": 20,
+      "peer_segments": 0,
+      "peer_span": 0.0,
+      "corrections": 101,
+      "untyped_corrections": 0,
+      "child_time": -5.0
+    }
+  ],
+  "target_haplotypes": 100,
+  "bytes": 15221100
+}

@@ -1,0 +1,38 @@
+[
+  {
+    "donors": "full",
+    "transition": "conserving",
+    "nodes": 52975,
+    "minimum_node_time": 0.0,
+    "min_states": 42088,
+    "max_states": 43537,
+    "seconds": 132.76683216500032
+  },
+  {
+    "donors": "full",
+    "transition": "all_nodes",
+    "nodes": 52975,
+    "minimum_node_time": 0.0,
+    "min_states": 42088,
+    "max_states": 43537,
+    "seconds": 96.23495905800019
+  },
+  {
+    "donors": "ancestors",
+    "transition": "tree_nodes",
+    "nodes": 15005,
+    "minimum_node_time": 5.2534571477210296e-05,
+    "min_states": 4118,
+    "max_states": 5567,
+    "seconds": 13.698190127000089
+  },
+  {
+    "donors": "ancestors",
+    "transition": "conserving",
+    "nodes": 15005,
+    "minimum_node_time": 5.2534571477210296e-05,
+    "min_states": 4118,
+    "max_states": 5567,
+    "seconds": 19.66976914299994
+  }
+]

@@ -1,0 +1,3 @@
+state,draws,locations,haplotypes,median_distinct,median_top_fraction,same_parent_probability
+immediate parent,32,5,100,29.0,0.09375,0.12083064516129031
+first WGS ancestor,32,5,100,31.0,0.0625,0.013068548387096772

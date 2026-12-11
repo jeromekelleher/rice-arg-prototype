@@ -1,0 +1,8 @@
+{
+  "wgs_alleles_compared": 380700000,
+  "wgs_arg_disagreements": 0,
+  "beagle_donors": 18985,
+  "typed_matches": 8021,
+  "typed_joint_calls": 8316,
+  "wgs_untyped_sites": 9827
+}

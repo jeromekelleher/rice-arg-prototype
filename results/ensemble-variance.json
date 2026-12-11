@@ -1,0 +1,7 @@
+{
+  "draws": 32,
+  "mean_dosage_draw_variance": 0.0015649506625918718,
+  "estimated_limiting_rmse": 0.05621707664756843,
+  "segregating_across_draws": 7208,
+  "scored_genotypes": 491350
+}
