@@ -116,6 +116,12 @@ def main():
     if (W/"distant-posterior.npz").exists():
         gp=np.load(W/"distant-posterior.npz")["gp"]
         add("posterior-distant",dosage(gp),gp.argmax(axis=-1),gp)
+    if (W/"coupled.npz").exists():
+        gp=np.load(W/"coupled.npz")["gp"]
+        add("coupled",dosage(gp),gp.argmax(axis=-1),gp)
+    for p in sorted(W.glob("donor-*.npz")):
+        gp=np.load(p)["gp"]
+        add(p.stem,dosage(gp),gp.argmax(axis=-1),gp)
     for p in sorted(W.glob("ensemble-*.npz")):
         gp=np.load(p)["gp"]
         add(p.stem,dosage(gp),gp.argmax(axis=-1),gp)
