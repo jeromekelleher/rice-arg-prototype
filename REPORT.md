@@ -1,6 +1,6 @@
 # Imputation and sequential threading of rice SNP arrays
 
-**Averaging over copying paths produced useful WGS dosages. Choosing one Viterbi path from the sparse array alone lost accuracy in both tested intervals.** On the main interval, posterior-guided paths improved the hard genotypes even when the only changes at untyped sites came from choosing a different donor. Encoding posterior genotype decisions as additional mutations brought the threaded hard calls closer still to the WGS measurements.
+**Averaging over copying paths produced useful WGS dosages. Choosing one Viterbi path from the sparse array alone lost accuracy in both tested intervals.** On the main interval, posterior-guided paths improved the hard genotypes even when the only changes at untyped sites came from choosing a different donor. In the full cohort, revising paths alone gave hard-call RMSE 0.0644 against 0.0718 for Beagle. Encoding posterior genotype decisions on the original paths gave 0.0587. Both trees preserve all original WGS genotypes and every measured array genotype in the interval.
 
 ## Two real-array benchmarks
 
@@ -88,6 +88,16 @@ With the decisions locked, we mapped the edges back to the original WGS tree. Th
 
 We built a second deliverable by allowing the copying paths themselves to change after the WGS-anchored probabilities were available. We replayed the original batch order, using the same 0.04 posterior-guidance strength as in the small experiment and matching each batch against the revised previous batches. The result has 3,151 segments, of which 2,619 attach to an earlier array haplotype. All 10,837 new mutations reconcile measured chip genotypes. Every unmeasured allele is inherited from the chosen parent. This produced hard-call RMSE **0.06439**, a difference of −0.00745 from full-cohort Beagle GT (95% accession-bootstrap interval −0.01301 to −0.00223). The replay took 56.8 minutes on one worker in this shared environment. On the disjoint interval the analogous 50-target path-only result was less accurate than Beagle. This distinguishes evidence that the approach works in a real cohort from evidence for generalization. [Revised-path timings](results/revised-cohort-paths.json) · [Integrity and checksum](results/restored-paths.json)
 
+### Sampling whole graphs to retain alternative placements
+
+For the 50 paired samples, we drew 32 complete sequentially threaded ARGs using `tsls.PathSampler`. Each realization draws the ambiguous chip phase using its WGS-panel likelihood, then draws copying paths against the evolving reference in five batches of ten. Each new sample can inherit an uncertain path drawn for an earlier array. Only disagreements at measured markers add mutations. We decoded all 32 saved trees and checked their genotypes before averaging them. This samples a specified arrival model with phase estimated on WGS. It is an approximation to joint inference across all targets.
+
+![Change in dosage RMSE with the number of independent sampled ARGs](results/ensemble-rmse.png)
+
+For each group size, the line averages RMSE across disjoint groups of draws. The band shows the group range. A single draw averaged 0.06867 RMSE. Groups of four averaged 0.05956 and groups of eight averaged 0.05800. Averaging all 32 gave **0.05665**, close to the 0.05592 WGS-only marginal dosage and below Beagle's 0.06684 on these same 50 targets. The estimated infinite-draw RMSE was 0.05622 after subtracting the estimated Monte Carlo variance of the mean. This last value is an extrapolation under independent draws. Median wall time was 11.0 minutes per complete graph on the shared machine. For comparison, the WGS-only two-worker run computed both phase-integrated marginals and direct Viterbi paths for all 50 samples in 58.7 seconds. [Draw convergence](results/ensemble-convergence.csv) · [Variance estimate](results/ensemble-variance.json) · [Timings per graph](results/posterior-path-draws.json) · [Direct inference timing](results/observed-run.json)
+
+The donor identity remained much less certain than the genotype. Across 100 homologs at five positions, the median number of distinct immediate parents was 29 out of 32 draws. Following through earlier array samples gave a median of 31 distinct first WGS ancestors. Two independently drawn paths picked the same first WGS ancestor only 1.31% of the time, averaged across these homologs and positions. In contrast, only 7,208 of 491,350 off-array diploid genotypes varied across the 32 draws. The graphs can support a useful genotype prediction even when they give little support to any specific donor node. [Copying uncertainty](results/copying-uncertainty.csv)
+
 ## Controls on interpretation
 
 - **Nearby donors.** Two of 50 targets had an exact observed diploid chip match in the WGS panel. Removing every WGS accession within one chip difference of any target removed 4,107 individuals. On the 14,878 remaining donors, tsls and Beagle dosage RMSEs were 0.0565 and 0.0650. This tests local marker similarity. It cannot establish unrelatedness or exclude all sample aliases. [Donor distances](results/nearest-donors.csv)
@@ -99,5 +109,11 @@ We built a second deliverable by allowing the copying paths themselves to change
 - **Topology exposure.** All target WGS tips were removed before matching. The pre-existing tsinfer topology had originally been inferred with them. An independently inferred donor ARG and additional genomic regions are needed to quantify the resulting bias. The exhaustive WGS genotype audit addresses encoding, not this statistical dependence.
 
 The 1,568 array columns contain 13 explicit pairs of replicate labels, representing 1,555 distinct names after removing replicate suffixes. None of the 50 benchmark accessions belongs to these pairs. Other unlabelled relatedness remains possible.
+
+## What the prototype establishes
+
+The existing tsls API was sufficient for direct imputation, batched placement, posterior-guided path choice, and delayed genotype resolution. The path-only graph retains inherited off-array alleles and is the better starting point for studying copying structure. The fixed-edge graph plus its probability sidecar gave the lowest full-cohort error when genotypes were the objective. Keep the evidence labels when using the latter for downstream analyses. Both products use the same verified WGS backbone and identify array placements separately from the WGS observations.
+
+A decisive next benchmark would hold out entire accessions **before** reference ARG inference and include physically separated regions on multiple chromosomes. Running the same blinded arrays, Beagle comparator, arrival orders, and two graph representations there would test whether the differences here persist across recombination and marker-density regimes. Real pedigree information would allow the chronology rule to be tested against known relationships.
 
 The [study driver](scripts/run-study.sh) records the commands, and the [repository README](README.md) describes the environments and local artifacts.
