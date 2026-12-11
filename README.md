@@ -14,7 +14,7 @@ The experiments expect the sibling `../rice-data/` directory. They read `chr2_fi
 
 From this checkout, `scripts/run-study.sh` runs the analysis against the existing ARG. Set `DATA_PYTHON` and `TSLS_PYTHON` to use your own environments. Defaults point to the working environments on this VM. The full-cohort and ensemble stages checkpoint to `work/`. A clean work directory gives an independent rerun. Keep separate work directories/checkouts when changing inputs or parameter definitions to avoid reusing caches from an earlier design.
 
-For the short benchmark, run the first four data preparation steps in the script, followed by `calibrate.py`, `impute.py observed`, `thread.py viterbi` and `evaluate.py`. See [the sequence of commands](scripts/run-study.sh) for the complete controls, post-hoc updates, and eight sampled ARGs.
+For the short benchmark, run the first four data preparation steps in the script, followed by `calibrate.py`, `impute.py observed`, `thread.py viterbi` and `evaluate.py`. See [the sequence of commands](scripts/run-study.sh) for the complete controls, post-hoc updates, and 32 sampled ARGs.
 
 ## Outputs
 

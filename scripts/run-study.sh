@@ -36,8 +36,10 @@ scripts/beagle.sh distant
 "$model_python" experiments/age_check.py
 "$model_python" experiments/full_thread.py
 "$model_python" experiments/retrospective.py
+"$model_python" experiments/soft_messages.py
 "$model_python" experiments/frozen_refit.py
 "$model_python" experiments/restore_backbone.py
-"$model_python" experiments/ensemble.py --draws 8
+TSLS_PYTHON="$model_python" scripts/path-ensemble.sh
 "$model_python" experiments/evaluate.py
 "$model_python" experiments/diagnostics.py
+"$model_python" experiments/comparability.py

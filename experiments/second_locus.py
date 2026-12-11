@@ -159,6 +159,7 @@ def benchmark():
     direct = np.array(direct)
     ph = np.array(ph)
     hp = np.array(hp)
+    np.savez_compressed(W / "predictions.npz", gp=post, direct=direct)
     methods = {
         "tsls-posterior": (dosage(post), post.argmax(axis=-1), post),
         "direct-viterbi": (direct, direct, None),

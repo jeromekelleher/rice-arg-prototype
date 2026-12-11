@@ -164,7 +164,7 @@ def main():
     if (W / "coupled.npz").exists():
         gp = np.load(W / "coupled.npz")["gp"]
         add("coupled", dosage(gp), gp.argmax(axis=-1), gp)
-    for p in sorted(W.glob("donor-*.npz")):
+    for p in sorted([*W.glob("donor-*.npz"), *W.glob("soft-*.npz")]):
         gp = np.load(p)["gp"]
         add(p.stem, dosage(gp), gp.argmax(axis=-1), gp)
     for p in sorted(W.glob("ensemble-*.npz")):

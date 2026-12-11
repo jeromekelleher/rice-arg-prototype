@@ -30,7 +30,7 @@ def phase_distribution(original, q, settings):
     return distributions
 
 
-def main(n_draws):
+def run_draws(first, stop):
     w = Path("work")
     out = w / "ensemble"
     out.mkdir(exist_ok=True)
@@ -38,9 +38,7 @@ def main(n_draws):
     original = tskit.load(w / "panel.trees")
     settings = parameters()
     dist = phase_distribution(original, q, settings)
-    totals = np.zeros((len(q["names"]), original.num_sites, 3), dtype="u2")
-    rows = []
-    for draw in range(n_draws):
+    for draw in range(first, stop):
         final = out / f"draw-{draw}.trees"
         result = out / f"draw-{draw}.npz"
         if not (final.exists() and result.exists()):
@@ -93,6 +91,15 @@ def main(n_draws):
                 peer=npeer,
                 segments=nseg,
             )
+
+
+def summarize(n_draws):
+    w = Path("work")
+    q = np.load(w / "queries.npz")
+    totals = np.zeros((len(q["names"]), len(q["pos"]), 3), dtype="u2")
+    rows = []
+    for draw in range(n_draws):
+        result = w / "ensemble" / f"draw-{draw}.npz"
         with np.load(result) as d:
             ds = d["ds"]
             totals += ds[..., None] == np.arange(3)
@@ -104,7 +111,7 @@ def main(n_draws):
                     segments=int(d["segments"]),
                 )
             )
-        if draw + 1 in (1, 2, 4, n_draws):
+        if draw + 1 in (1, 2, 4, 8, 16, n_draws):
             np.savez_compressed(
                 w / f"ensemble-{draw + 1}.npz", gp=(totals / (draw + 1)).astype("f4")
             )
@@ -115,5 +122,14 @@ def main(n_draws):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--draws", type=int, default=8)
-    main(p.parse_args().draws)
+    p.add_argument("--draws", type=int, default=32)
+    p.add_argument("--first", type=int, default=0)
+    p.add_argument("--stop", type=int)
+    p.add_argument("--summarize-only", action="store_true")
+    args = p.parse_args()
+    if args.summarize_only:
+        summarize(args.draws)
+    else:
+        run_draws(args.first, args.stop or args.draws)
+        if args.first == 0 and args.stop is None:
+            summarize(args.draws)
