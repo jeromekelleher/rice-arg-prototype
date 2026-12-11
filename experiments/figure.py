@@ -53,3 +53,32 @@ for ax, (key, n) in zip(axes, names.items()):
 axes[0].set_yticks(np.arange(len(labels)), labels)
 axes[0].invert_yaxis()
 fig.savefig(root / "paired-rmse.png", dpi=180, bbox_inches="tight")
+
+with (root / "ensemble-convergence.csv").open() as source:
+    groups = list(csv.DictReader(source))
+k = np.array([int(row["draws"]) for row in groups])
+means = np.array([float(row["mean_rmse"]) for row in groups])
+bounds = [[float(row[field]) for row in groups] for field in ("min_rmse", "max_rmse")]
+with (root / "matched-output-comparisons.csv").open() as source:
+    posterior = next(
+        row
+        for row in csv.DictReader(source)
+        if row["locus"] == "primary" and row["method"] == "posterior"
+    )
+fig, ax = plt.subplots(figsize=(6.5, 3.8), layout="constrained")
+ax.fill_between(
+    k, *bounds, color="#1c7888", alpha=0.16, label="Range across disjoint draw groups"
+)
+ax.plot(k, means, "o-", color="#14556b", label="Mean dosage RMSE across groups")
+for value, text, color, style in [
+    (float(posterior["rmse"]), "WGS-only tsls dosage", "#414341", "--"),
+    (float(posterior["beagle_rmse"]), "Beagle dosage", "#a3533c", ":"),
+]:
+    ax.axhline(value, color=color, lw=1.2, ls=style, label=text)
+ax.set_xscale("log", base=2)
+ax.set_xticks(k, labels=[str(n) for n in k])
+ax.set_xlabel("Complete sequential path draws per group")
+ax.set_ylabel("Dosage RMSE on off-array WGS sites")
+ax.spines[["top", "right"]].set_visible(False)
+ax.legend(fontsize=8)
+fig.savefig(root / "ensemble-rmse.png", dpi=180, bbox_inches="tight")

@@ -16,6 +16,8 @@ From this checkout, `scripts/run-study.sh` runs the analysis against the existin
 
 For the short benchmark, run the first four data preparation steps in the script, followed by `calibrate.py`, `impute.py observed`, `thread.py viterbi` and `evaluate.py`. See [the sequence of commands](scripts/run-study.sh) for the complete controls, post-hoc updates, and 32 sampled ARGs.
 
+The figures can be regenerated from the versioned results with `uv run --no-project --python 3.12 --with matplotlib==3.10.8 python experiments/figure.py`.
+
 ## Outputs
 
 | Path under this checkout | Use |

@@ -1,0 +1,8 @@
+{
+  "target_mutations": 25798,
+  "off_array_mutations": 11336,
+  "distinct_haplotypes": 2809,
+  "targets": 1568,
+  "seconds": 728.2458856219992,
+  "workers": 2
+}
