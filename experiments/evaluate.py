@@ -170,7 +170,12 @@ def main():
     for p in sorted(W.glob("ensemble-*.npz")):
         gp = np.load(p)["gp"]
         add(p.stem, dosage(gp), gp.argmax(axis=-1), gp)
-    for name in ("full-cohort-posterior", "retrospective-dosage"):
+    for name in (
+        "full-cohort-posterior",
+        "retrospective-dosage",
+        "frozen-refit-control",
+        "frozen-refit-dosage",
+    ):
         if (W / f"{name}.npy").exists():
             dose = np.load(W / f"{name}.npy")
             add(name, dose, np.rint(dose).astype(int))
@@ -183,6 +188,7 @@ def main():
                 "patch-",
                 "cohort-thread-",
                 "retrospective-hard-",
+                "frozen-refit-hard",
             )
         ):
             hard = np.load(p)

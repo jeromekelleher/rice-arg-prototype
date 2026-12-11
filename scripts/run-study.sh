@@ -21,6 +21,9 @@ scripts/beagle.sh distant
 "$model_python" experiments/wgs_control.py
 "$model_python" experiments/coupling.py
 "$model_python" experiments/donor_models.py
+"$model_python" experiments/panel_sizes.py
+"$data_python" experiments/second_locus.py prepare
+"$model_python" experiments/second_locus.py benchmark
 "$model_python" experiments/thread.py frozen
 "$model_python" experiments/thread.py viterbi
 "$model_python" experiments/thread.py viterbi --order reverse
@@ -33,6 +36,7 @@ scripts/beagle.sh distant
 "$model_python" experiments/age_check.py
 "$model_python" experiments/full_thread.py
 "$model_python" experiments/retrospective.py
+"$model_python" experiments/frozen_refit.py
 "$model_python" experiments/restore_backbone.py
 "$model_python" experiments/ensemble.py --draws 8
 "$model_python" experiments/evaluate.py

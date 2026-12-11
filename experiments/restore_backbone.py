@@ -30,7 +30,7 @@ def main(data=Path("../rice-data")):
     node_map = np.full(benchmark.num_nodes, -1, dtype="i4")
     old_ids = np.flatnonzero(old_to_new >= 0)
     node_map[old_to_new[old_ids]] = old_ids
-    chosen = tskit.load(w / "retrospective-0.0.trees")
+    chosen = tskit.load(w / "resolved-frozen.trees")
     # All target alleles and copying decisions are locked before reintroducing the 50 WGS samples.
     array_nodes = np.arange(benchmark.num_nodes, chosen.num_nodes)
     desired = decode(chosen, array_nodes, q["alleles"])
@@ -97,7 +97,7 @@ def main(data=Path("../rice-data")):
                     operation="append locked HDRA copy paths and reconcile observed and posterior genotype calls",
                     source_tree_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),
                     rate_units="synthetic batch order in uncalibrated tree time",
-                    conditional_probabilities="retrospective-sidecar.npz",
+                    conditional_probabilities="resolved-frozen.npz",
                 ),
             )
         )

@@ -22,7 +22,7 @@ For the short benchmark, run the first four data preparation steps in the script
 |---|---|
 | `work/rice-arg-hdra.trees` | Full original WGS backbone with 1,568 diploid array placements |
 | `work/rice-arg-hdra-samples.tsv` | Array sample names, tskit individual IDs and haplotype node IDs |
-| `work/retrospective-sidecar.npz` | Conditional haplotype ALT probabilities (array × haplotype × WGS site), accession names, genomic positions, original and augmented typed phases, and typed-site indices |
+| `work/resolved-frozen.npz` | Conditional haplotype ALT probabilities (array × haplotype × WGS site), accession names, genomic positions, original and augmented typed phases, and typed-site indices |
 | `work/observed.npz` | Fully phase-marginalised diploid genotype probabilities for the 50 benchmark targets, in `work/queries.npz` sample and position order |
 | `work/ensemble/draw-*.trees` | Separate realizations of sequential posterior copying paths |
 | `results/` | Versioned calibration, accuracy, uncertainty, timing and integrity checks |

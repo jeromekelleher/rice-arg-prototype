@@ -1,6 +1,7 @@
 """Revisit older array haplotypes using later observations on shared copying segments."""
 
 import json
+import re
 import time
 from pathlib import Path
 
@@ -26,7 +27,7 @@ def attachment_groups(ts, nodes, typed_pos, base_nodes):
     return groups
 
 
-def messages(groups, birth, obs, phase):
+def messages(groups, birth, obs, phase, stock_ids):
     """Two unanimous distinct lines, at least one later batch; only measured homozygotes vote."""
     new = phase.copy()
     for j in range(obs.shape[1]):
@@ -37,13 +38,17 @@ def messages(groups, birth, obs, phase):
             voters = voters[(obs[voters, j] == 0) | (obs[voters, j] == 2)]
             if len(voters) < 2:
                 continue
-            alleles = obs[voters, j] // 2
-            if not np.all(alleles == alleles[0]):
-                continue
-            update = (birth[individuals] < max(birth[voters])) & (
-                obs[individuals, j] < 0
-            )
-            new[individuals[update], homologs[update], j] = alleles[0]
+            missing = obs[individuals, j] < 0
+            for focal, hap in zip(individuals[missing], homologs[missing]):
+                others = voters[stock_ids[voters] != stock_ids[focal]]
+                if (
+                    len(np.unique(stock_ids[others])) < 2
+                    or birth[others].max() <= birth[focal]
+                ):
+                    continue
+                calls = obs[others, j]
+                if np.all(calls == calls[0]):
+                    new[focal, hap, j] = calls[0] // 2
     return new
 
 
@@ -155,7 +160,8 @@ def main():
     nodes = np.array([labels[s] for s in names])
     targets = [names.index(s) for s in q["names"]]
     groups = attachment_groups(ts, nodes, q["pos"][ids], base.num_nodes)
-    new = messages(groups, birth, obs, phase)
+    stock_ids = np.array([re.sub(r"_rep[0-9]+$", "", name) for name in names])
+    new = messages(groups, birth, obs, phase, stock_ids)
     changed = new != phase
     assert np.all((new == phase) | (phase < 0))
     tick = time.monotonic()

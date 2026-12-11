@@ -1,0 +1,27 @@
+{
+  "targets": 96,
+  "seed": 18249,
+  "donors": 18889,
+  "emission_counts": [
+    [
+      254,
+      6904,
+      36,
+      167
+    ],
+    [
+      12,
+      9,
+      7,
+      21
+    ],
+    [
+      68,
+      30,
+      32,
+      1110
+    ]
+  ],
+  "missing_noisy": 688,
+  "input_discordant": 684
+}

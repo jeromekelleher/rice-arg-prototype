@@ -17,7 +17,9 @@ for s, i in zip(wgs, ts.individuals(), strict=True):
     np.testing.assert_array_equal(i.nodes, [i.id * 2, i.id * 2 + 1])
 q = dict(np.load("work/queries.npz"))
 bases = ("A", "C", "G", "T")
-ix = np.array([bases.index(a) for a in q["alleles"][:, 1]])
+codes = np.array(
+    [[bases.index(ref), bases.index(alt)] for ref, alt in q["alleles"]], dtype="i1"
+)
 gt = w["call_genotype"]
 n = 0
 for v in ts.variants(alleles=bases):
@@ -25,7 +27,7 @@ for v in ts.variants(alleles=bases):
     if k % gt.chunks[0] == 0:
         chunk = gt[k : k + gt.chunks[0]].reshape(-1, ts.num_samples)
         assert (chunk >= 0).all()
-    np.testing.assert_array_equal(v.genotypes == ix[k], chunk[k % gt.chunks[0]])
+    np.testing.assert_array_equal(v.genotypes, codes[k][chunk[k % gt.chunks[0]]])
     n += ts.num_samples
 with gzip.open("work/reference-full.vcf.gz", "rt") as f:
     samples = next(line.split()[9:] for line in f if line.startswith("#CHROM"))
