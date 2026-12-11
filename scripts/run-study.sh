@@ -41,6 +41,7 @@ scripts/beagle.sh distant
 "$model_python" experiments/soft_messages.py
 "$model_python" experiments/frozen_refit.py
 "$model_python" experiments/restore_backbone.py
+"$model_python" experiments/batch_effects.py
 TSLS_PYTHON="$model_python" scripts/path-ensemble.sh
 "$model_python" experiments/path_convergence.py --draws 32
 "$model_python" experiments/evaluate.py

@@ -1,0 +1,21 @@
+{
+  "added_haploid_observations": 9527,
+  "updated_accessions": 1236,
+  "paired_new_haploid_observations": 166,
+  "paired_updated_accessions": 43,
+  "refit_seconds": 875.4377511850007,
+  "projections": [
+    {
+      "threshold": 0.0,
+      "bytes": 16407012,
+      "target_mutations": 31613,
+      "off_array_mutations": 18709
+    },
+    {
+      "threshold": 0.5,
+      "bytes": 16143092,
+      "target_mutations": 22512,
+      "off_array_mutations": 10538
+    }
+  ]
+}

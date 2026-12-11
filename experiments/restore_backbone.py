@@ -137,7 +137,20 @@ def main(data=Path("../rice-data")):
         result.nodes_time[: original.num_nodes], original.nodes_time
     )
     audit_reference(original, result)
-    np.testing.assert_array_equal(decode(result, new_ids, q["alleles"]), desired)
+    decoded = decode(result, new_ids, q["alleles"])
+    np.testing.assert_array_equal(decoded, desired)
+    names = [
+        i.metadata["array_id"] for i in result.individuals() if "array_id" in i.metadata
+    ]
+    doses = decoded.reshape(len(names), 2, original.num_sites).sum(axis=1)
+    # Independently compare the final tree with the original array input in accession order.
+    with np.load(w / "cohort.npz") as cohort:
+        lookup = {s: j for j, s in enumerate(cohort["names"])}
+        observed_dose = cohort["doses"][[lookup[s] for s in names]]
+    called = observed_dose >= 0
+    np.testing.assert_array_equal(doses[:, q["ids"]][called], observed_dose[called])
+    paired = [names.index(s) for s in q["names"]]
+    np.testing.assert_array_equal(doses[paired], np.load(w / "frozen-refit-hard.npy"))
     tmp.replace(final)
     with (w / "rice-arg-hdra-samples.tsv").open("w") as f:
         writer = csv.writer(f, delimiter="\t", lineterminator="\n")
@@ -146,6 +159,10 @@ def main(data=Path("../rice-data")):
             if "array_id" in i.metadata:
                 writer.writerow([i.metadata["array_id"], i.id, *i.nodes])
     summary = dict(
+        original_individuals=original.num_individuals,
+        array_individuals=len(names),
+        verified_array_genotypes=int(called.sum()),
+        verified_paired_output_genotypes=len(paired) * original.num_sites,
         original_haplotypes=original.num_samples,
         array_haplotypes=len(new_ids),
         original_edges=original.num_edges,
