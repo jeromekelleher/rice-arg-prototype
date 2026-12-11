@@ -3,6 +3,8 @@ set -euo pipefail
 data=${RICE_DATA:-../rice-data}
 panel=${1:-full}
 ne=${2:-10000}
+tag=${3:-}
+prefix="work/beagle-$panel-$ne${tag:+-$tag}"
 ref="work/reference-$panel.vcf.gz"
 if [[ ! -f work/beagle.jar ]]; then
     curl -fLsS https://faculty.washington.edu/browning/beagle/beagle.27Feb25.75f.jar -o work/beagle.jar
@@ -15,6 +17,6 @@ if [[ ! -f "$ref" ]]; then
         bcftools annotate -x 'INFO,^FORMAT/GT' -Oz -o "$ref.partial"
     mv "$ref.partial" "$ref"
 fi
-/usr/bin/time -v -o "work/beagle-$panel-$ne.time" java -Xmx5g -jar work/beagle.jar \
-    ref="$ref" gt=work/targets.vcf.gz out="work/beagle-$panel-$ne" ne="$ne" \
+/usr/bin/time -v -o "$prefix.time" java -Xmx5g -jar work/beagle.jar \
+    ref="$ref" gt="work/targets${tag:+-$tag}.vcf.gz" out="$prefix" ne="$ne" \
     nthreads=2 seed=73 gp=true
