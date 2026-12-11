@@ -26,9 +26,9 @@ def eligible_view(ts, child_time):
 
 
 def thread_batch(ts, original, subset, names, phase, alleles, child_time, settings,
-                 mode, hap_p=None, desired=None, frozen=False, strength=0.04):
+                 mode, hap_p=None, desired=None, frozen=False, strength=0.04, precomputed=None):
     donors, mapping = eligible_view(original if frozen else ts, child_time)
-    engine = Model(donors, alleles, *settings)
+    engine = Model(donors, alleles, *settings) if precomputed is None else None
     tables = ts.dump_tables()
     expectations, added = [], []
     stats = dict(segments=0, peer_segments=0, peer_span=0., corrections=0,
@@ -39,7 +39,9 @@ def thread_batch(ts, original, subset, names, phase, alleles, child_time, settin
         for hap in range(2):
             h = phase[i, hap]
             # Two homologs can have identical array evidence in these inbred lines.
-            if hap and np.array_equal(h, phase[i,0]) and (
+            if precomputed is not None:
+                path = precomputed[i][hap]
+            elif hap and np.array_equal(h, phase[i,0]) and (
                     mode != "guided" or np.array_equal(hap_p[i,0],hap_p[i,1])):
                 path = previous
             elif mode == "guided":

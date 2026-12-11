@@ -1,0 +1,10 @@
+{
+  "synthetic_time": 2.6267285738605148e-05,
+  "eligible_nodes": 15005,
+  "total_nodes": 53075,
+  "excluded_younger_samples": 38070,
+  "minimum_chosen_parent_time": 0.0024691358024691358,
+  "segments": 2,
+  "no_donor_control": "rejected",
+  "typed_corrections": 3
+}
