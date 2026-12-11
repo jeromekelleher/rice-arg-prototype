@@ -26,7 +26,7 @@ def eligible_view(ts, child_time):
 
 
 def thread_batch(ts, original, subset, names, phase, alleles, child_time, settings,
-                 mode, hap_p=None, desired=None, frozen=False, strength=0.04, precomputed=None):
+                 mode, hap_p=None, desired=None, frozen=False, strength=0.04, precomputed=None, tie_seed=None):
     donors, mapping = eligible_view(original if frozen else ts, child_time)
     engine = Model(donors, alleles, *settings) if precomputed is None else None
     tables = ts.dump_tables()
@@ -52,7 +52,11 @@ def thread_batch(ts, original, subset, names, phase, alleles, child_time, settin
                 mu = np.where(h < 0, 1 / (1 + np.exp(strength*np.abs(2*p - 1))), engine.error)
                 path = engine.viterbi.run(query,engine.r,mu)
             else:
-                path = engine.path(h)
+                if tie_seed is None:
+                    path = engine.path(h)
+                else:
+                    seed = int(np.random.SeedSequence([tie_seed, i, hap]).generate_state(1)[0])
+                    path = engine.viterbi.run(h,engine.r,engine.error,seed=seed)
             previous = path
             u = tables.nodes.add_row(flags=tskit.NODE_IS_SAMPLE, time=child_time, individual=ind)
             added.append(u)
@@ -92,15 +96,15 @@ def thread_batch(ts, original, subset, names, phase, alleles, child_time, settin
     return new, decoded, stats
 
 
-def decode(ts, nodes, alleles):
+def decode(ts, nodes, alleles, *, isolated_as_missing=True):
     bases = ("A","C","G","T")
     alt = np.array([bases.index(x) for x in alleles[:,1]])
-    g = ts.genotype_matrix(samples=nodes, alleles=bases)
+    g = ts.genotype_matrix(samples=nodes, alleles=bases, isolated_as_missing=isolated_as_missing)
     assert not (g < 0).any()
     return (g == alt[:,None]).T.astype("i1")
 
 
-def run(mode, scenario, order, size, strength):
+def run(mode, scenario, order, size, strength, tie_seed=None):
     w = Path("work")
     q = np.load(w / "queries.npz")
     data = np.load(w / f"{scenario}.npz")
@@ -111,6 +115,8 @@ def run(mode, scenario, order, size, strength):
     label = f"{mode}-{scenario}-{order}-{size}"
     if mode == "guided":
         label += f"-{strength}"
+    if tie_seed is not None:
+        label += f"-ties-{tie_seed}"
     started = time.monotonic()
     hp = None
     if mode in ("guided","patch"):
@@ -135,7 +141,7 @@ def run(mode, scenario, order, size, strength):
         batch = indices[start:start+size]
         ts, gt, stats = thread_batch(ts,original,batch,names,phase,alleles,-float(b+1),
                                      settings,mode,hp,data["gp"].argmax(axis=-1),
-                                     frozen=mode=="frozen",strength=strength)
+                                     frozen=mode=="frozen",strength=strength,tie_seed=tie_seed)
         output[batch] = gt.reshape(len(batch),2,-1).sum(axis=1)
         all_stats.append(stats)
     treefile = w / f"{label}.trees"
@@ -160,6 +166,7 @@ if __name__ == "__main__":
     p.add_argument("--order",choices=["forward","reverse","shuffle"],default="forward")
     p.add_argument("--batch",type=int,default=10)
     p.add_argument("--strength",type=float,default=0.04)
+    p.add_argument("--tie-seed",type=int)
     args=p.parse_args()
     if args.batch < 1: p.error("batch size must be positive")
-    run(args.mode,args.scenario,args.order,args.batch,args.strength)
+    run(args.mode,args.scenario,args.order,args.batch,args.strength,args.tie_seed)

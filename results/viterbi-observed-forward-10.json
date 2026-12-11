@@ -1,0 +1,48 @@
+{
+  "label": "viterbi-observed-forward-10",
+  "seconds": 58.71926268299967,
+  "batches": [
+    {
+      "segments": 20,
+      "peer_segments": 0,
+      "peer_span": 0.0,
+      "corrections": 36,
+      "untyped_corrections": 0,
+      "child_time": -1.0
+    },
+    {
+      "segments": 20,
+      "peer_segments": 10,
+      "peer_span": 1471330.0,
+      "corrections": 41,
+      "untyped_corrections": 0,
+      "child_time": -2.0
+    },
+    {
+      "segments": 20,
+      "peer_segments": 11,
+      "peer_span": 1618463.0,
+      "corrections": 44,
+      "untyped_corrections": 0,
+      "child_time": -3.0
+    },
+    {
+      "segments": 20,
+      "peer_segments": 15,
+      "peer_span": 2206995.0,
+      "corrections": 50,
+      "untyped_corrections": 0,
+      "child_time": -4.0
+    },
+    {
+      "segments": 20,
+      "peer_segments": 16,
+      "peer_span": 2354128.0,
+      "corrections": 78,
+      "untyped_corrections": 0,
+      "child_time": -5.0
+    }
+  ],
+  "target_haplotypes": 100,
+  "bytes": 15217940
+}

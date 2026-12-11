@@ -1,0 +1,48 @@
+{
+  "label": "patch-observed-borrow-forward-10",
+  "seconds": 47.75954295499969,
+  "batches": [
+    {
+      "segments": 20,
+      "peer_segments": 0,
+      "peer_span": 0.0,
+      "corrections": 201,
+      "untyped_corrections": 165,
+      "child_time": -1.0
+    },
+    {
+      "segments": 20,
+      "peer_segments": 10,
+      "peer_span": 1471330.0,
+      "corrections": 196,
+      "untyped_corrections": 151,
+      "child_time": -2.0
+    },
+    {
+      "segments": 20,
+      "peer_segments": 11,
+      "peer_span": 1618463.0,
+      "corrections": 121,
+      "untyped_corrections": 75,
+      "child_time": -3.0
+    },
+    {
+      "segments": 20,
+      "peer_segments": 17,
+      "peer_span": 2501261.0,
+      "corrections": 161,
+      "untyped_corrections": 110,
+      "child_time": -4.0
+    },
+    {
+      "segments": 20,
+      "peer_segments": 18,
+      "peer_span": 2648394.0,
+      "corrections": 164,
+      "untyped_corrections": 85,
+      "child_time": -5.0
+    }
+  ],
+  "target_haplotypes": 100,
+  "bytes": 15235164
+}

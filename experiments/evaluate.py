@@ -106,14 +106,25 @@ def main():
     base=np.broadcast_to(f,(*y.shape,3))
     add("frequency",dosage(base),base.argmax(axis=-1),base)
     for p in sorted(W.glob("beagle-*.vcf.gz")):
+        if p.name=="beagle-calibration-input.vcf.gz": continue
         add(p.name.removesuffix(".vcf.gz"),*beagle(p,q))
     for s in ("observed","observed-borrow","thin","thin-borrow"):
         if (W/f"{s}.npz").exists():
             with np.load(W/f"{s}.npz") as d:
                 gp=d["gp"]; add("posterior-"+s,dosage(gp),gp.argmax(axis=-1),gp)
                 add("direct-"+s,d["hard"],d["hard"])
+    if (W/"distant-posterior.npz").exists():
+        gp=np.load(W/"distant-posterior.npz")["gp"]
+        add("posterior-distant",dosage(gp),gp.argmax(axis=-1),gp)
+    for p in sorted(W.glob("ensemble-*.npz")):
+        gp=np.load(p)["gp"]
+        add(p.stem,dosage(gp),gp.argmax(axis=-1),gp)
+    for name in ("full-cohort-posterior","retrospective-dosage"):
+        if (W/f"{name}.npy").exists():
+            dose=np.load(W/f"{name}.npy")
+            add(name,dose,np.rint(dose).astype(int))
     for p in sorted(W.glob("*.npy")):
-        if p.name.startswith(("viterbi-","frozen-","guided-","patch-","cohort-thread-","ensemble-")):
+        if p.name.startswith(("viterbi-","frozen-","guided-","patch-","cohort-thread-","retrospective-hard-")):
             hard=np.load(p)
             add(p.stem,hard,np.rint(hard).astype(int))
     write_csv("accuracy.csv",rows);write_csv("by-accession.csv",individual)
@@ -124,11 +135,19 @@ def main():
     for method,x in profiles.items():
         baseline="beagle-full-10000"
         if "thin" in method: baseline+="-thin"
+        if "distant" in method: baseline="beagle-distant-10000"
         if baseline not in profiles: continue
         delta=np.sqrt(x[idx].mean(axis=1))-np.sqrt(profiles[baseline][idx].mean(axis=1))
         lo,hi=np.quantile(delta,[0.025,0.975])
         intervals.append(dict(method=method,comparator=baseline,rmse_difference=np.sqrt(x.mean())-
                               np.sqrt(profiles[baseline].mean()),lower=lo,upper=hi))
+    if "beagle-tuned" in profiles:
+        for method,x in profiles.items():
+            if "thin" in method or "distant" in method: continue
+            diff=np.sqrt(x[idx].mean(axis=1))-np.sqrt(profiles["beagle-tuned"][idx].mean(axis=1))
+            lo,hi=np.quantile(diff,[0.025,0.975])
+            intervals.append(dict(method=method,comparator="beagle-tuned",rmse_difference=np.sqrt(x.mean())-
+                                  np.sqrt(profiles["beagle-tuned"].mean()),lower=lo,upper=hi))
     write_csv("paired-bootstrap.csv",intervals)
     for r in rows:
         if r["group"]=="all": print(r["method"],round(r["rmse"],4),round(r["within_site_r2"],4))
