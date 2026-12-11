@@ -23,6 +23,7 @@ The figures can be regenerated from the versioned results with `uv run --no-proj
 | Path under this checkout | Use |
 |---|---|
 | `work/rice-arg-hdra.trees` | Full original WGS backbone with 1,568 diploid array placements |
+| `work/rice-arg-hdra-paths.trees` | Alternative full-backbone tree with revised posterior-guided copying paths and corrections for measured array calls |
 | `work/rice-arg-hdra-samples.tsv` | Array sample names, tskit individual IDs and haplotype node IDs |
 | `work/resolved-frozen.npz` | Conditional haplotype ALT probabilities (array × haplotype × WGS site), accession names, genomic positions, original and augmented typed phases, and typed-site indices |
 | `work/observed.npz` | Fully phase-marginalised diploid genotype probabilities for the 50 benchmark targets, in `work/queries.npz` sample and position order |

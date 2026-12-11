@@ -76,6 +76,7 @@ After the last batch, we collected unanimous homozygous chip evidence from stock
 | Online Viterbi tree and online posterior | 0.08103 | 0.07090 |
 | Posterior modes on original edges, before later observations | 0.07410 | 0.07090 |
 | Later observations, original batch donors | 0.07444 | 0.07107 |
+| Revised paths, measured array corrections only | 0.06439 | — |
 | Later observations, WGS donors for the final probabilities | **0.05873** | **0.05571** |
 | Beagle with the same 1,568 array targets | 0.07184 | 0.06727 |
 
@@ -84,6 +85,8 @@ Using the same updated arrays, changing the evidence source from the batch snaps
 Using the same raw chip evidence throughout, WGS-only dosages improved on online dosages in 41 of the 50 samples. Six samples tied. The online versus WGS-only RMSEs were 0.0716 versus 0.0602 for the 14 benchmark samples in the first four batches, and 0.0813 versus 0.0596 for the ten in the last four. The composition changes between groups. [Arrival-order results](results/arrival-performance.csv)
 
 With the decisions locked, we mapped the edges back to the original WGS tree. The product contains 38,070 original WGS haplotypes and 3,136 new array haplotypes. All 247,773 original edges, node times, and all 380,700,000 original WGS alleles were preserved. We decoded every new haplotype, checked all 256,259 measured chip genotypes, and checked that the 50 benchmark predictions were identical before and after restoring their WGS counterparts. The tree contains 25,798 new mutations, of which 11,706 reconcile measured array genotypes and 14,092 encode imputed states. Their metadata distinguishes the sources. The tree occupies 16.6 MB and the compressed probability sidecar about 19 MiB. The WGS-anchored refit took 12.1 minutes including projection and checks. [Final tree integrity and checksum](results/restored-backbone.json) · [Artifact paths and dosage example](README.md#outputs)
+
+We built a second deliverable by allowing the copying paths themselves to change after the WGS-anchored probabilities were available. We replayed the original batch order, using the same 0.04 posterior-guidance strength as in the small experiment and matching each batch against the revised previous batches. The result has 3,151 segments, of which 2,619 attach to an earlier array haplotype. All 10,837 new mutations reconcile measured chip genotypes. Every unmeasured allele is inherited from the chosen parent. This produced hard-call RMSE **0.06439**, a difference of −0.00745 from full-cohort Beagle GT (95% accession-bootstrap interval −0.01301 to −0.00223). The replay took 56.8 minutes on one worker in this shared environment. On the disjoint interval the analogous 50-target path-only result was less accurate than Beagle. This distinguishes evidence that the approach works in a real cohort from evidence for generalization. [Revised-path timings](results/revised-cohort-paths.json) · [Integrity and checksum](results/restored-paths.json)
 
 ## Controls on interpretation
 

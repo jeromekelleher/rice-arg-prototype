@@ -1,5 +1,6 @@
 """Transplant the locked array placements onto the unchanged original WGS backbone."""
 
+import argparse
 import csv
 import hashlib
 import json
@@ -11,7 +12,19 @@ from full_thread import audit_reference
 from thread import decode
 
 
-def main(data=Path("../rice-data")):
+def main(paths_only=False, data=Path("../rice-data")):
+    if paths_only:
+        chosen_name = "revised-paths-cohort.trees"
+        product = "rice-arg-hdra-paths"
+        check_calls = "guided-cohort-hard.npy"
+        result_name = "restored-paths.json"
+        operation = "append revised posterior-guided paths and reconcile observed array genotypes"
+    else:
+        chosen_name = "resolved-frozen.trees"
+        product = "rice-arg-hdra"
+        check_calls = "frozen-refit-hard.npy"
+        result_name = "restored-backbone.json"
+        operation = "append locked HDRA copy paths and reconcile observed and posterior genotype calls"
     w = Path("work")
     q = dict(np.load(w / "queries.npz"))
     source = data / "chr2_first_10k.trees"
@@ -30,7 +43,7 @@ def main(data=Path("../rice-data")):
     node_map = np.full(benchmark.num_nodes, -1, dtype="i4")
     old_ids = np.flatnonzero(old_to_new >= 0)
     node_map[old_to_new[old_ids]] = old_ids
-    chosen = tskit.load(w / "resolved-frozen.trees")
+    chosen = tskit.load(w / chosen_name)
     # All target alleles and copying decisions are locked before reintroducing the 50 WGS samples.
     array_nodes = np.arange(benchmark.num_nodes, chosen.num_nodes)
     desired = decode(chosen, array_nodes, q["alleles"])
@@ -115,7 +128,7 @@ def main(data=Path("../rice-data")):
                 schema_version="1.0.0",
                 software=dict(name="rice-arg-prototype", version="1"),
                 parameters=dict(
-                    operation="append locked HDRA copy paths and reconcile observed and posterior genotype calls",
+                    operation=operation,
                     source_tree_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),
                     rate_units="synthetic batch order in uncalibrated tree time",
                     conditional_probabilities="resolved-frozen.npz",
@@ -123,8 +136,8 @@ def main(data=Path("../rice-data")):
             )
         )
     )
-    tmp = w / "rice-arg-hdra.partial.trees"
-    final = w / "rice-arg-hdra.trees"
+    tmp = w / f"{product}.partial.trees"
+    final = w / f"{product}.trees"
     tables.tree_sequence().dump(tmp)
     result = tskit.load(tmp)
     assert result.num_samples == original.num_samples + len(new_ids)
@@ -150,9 +163,9 @@ def main(data=Path("../rice-data")):
     called = observed_dose >= 0
     np.testing.assert_array_equal(doses[:, q["ids"]][called], observed_dose[called])
     paired = [names.index(s) for s in q["names"]]
-    np.testing.assert_array_equal(doses[paired], np.load(w / "frozen-refit-hard.npy"))
+    np.testing.assert_array_equal(doses[paired], np.load(w / check_calls))
     tmp.replace(final)
-    with (w / "rice-arg-hdra-samples.tsv").open("w") as f:
+    with (w / f"{product}-samples.tsv").open("w") as f:
         writer = csv.writer(f, delimiter="\t", lineterminator="\n")
         writer.writerow(["array_id", "individual_id", "node_0", "node_1"])
         for i in result.individuals():
@@ -174,11 +187,11 @@ def main(data=Path("../rice-data")):
         bytes=final.stat().st_size,
         sha256=hashlib.sha256(final.read_bytes()).hexdigest(),
     )
-    Path("results/restored-backbone.json").write_text(
-        json.dumps(summary, indent=2) + "\n"
-    )
+    (Path("results") / result_name).write_text(json.dumps(summary, indent=2) + "\n")
     print(summary)
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--paths-only", action="store_true")
+    main(parser.parse_args().paths_only)
