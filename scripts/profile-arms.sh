@@ -12,13 +12,14 @@ profile_arm() {
                 grep -E 'Pass 1: site stats|Interval [0-9]+: .*%\||Group (index )?[0-9]+ (progress|done|\()' |
                 tail -1)
             phase=$(awk '{print $2}' "$job/status")
-            echo "$(date -u -Is) pid=$pid $phase $progress"
             case "$phase:$progress" in
                 ancestors:*"site stats"*) phase=stats ;;
+                ancestors:*"loading sites: 100%"*) phase=after-load ;;
                 ancestors:*"loading sites"*) phase=load ;;
                 ancestors:*"bounds:"*) phase=bounds ;;
                 match:*" progress:"*) phase=long-group ;;
             esac
+            echo "$(date -u -Is) pid=$pid $phase $progress"
             if [[ $phase != "$last_phase" || $SECONDS -ge $next_profile ]]; then
                 sudo -n perf record -q -p "$pid" -e cycles:u -F 49 -o - -- sleep 8 |
                     perf report -i - --stdio --percent-limit 1 --no-children |
