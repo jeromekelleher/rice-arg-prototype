@@ -173,3 +173,27 @@ dosage RMSE over the remaining 96,156 sites in `tuning/ranking.csv`, with
 RMSE on target-variable sites as a secondary metric. This measures a phased,
 error-free marker scenario. Reserve the 50 real HDRA pairs for independent
 evaluation of the chosen model on actual array calls.
+
+## Throughput profiles
+
+On Linux with hardware counters and passwordless sudo for perf, start this
+after the four arm runners have written their status files. The profiler
+follows each run.toml across process changes and stops on runner exit.
+
+```bash
+tmux new-session -d -s rice-perf 'bash scripts/profile-arms.sh ../rice-data/run/dev/chr{2-left-t24,2-right-t40,3-left-t34,3-right-t30}'
+tail -f ../rice-data/run/dev/chr2-left-t24/perf.log
+```
+
+Each arm's perf.log pairs the latest progress with 10 seconds of counters
+roughly once per minute. Divide task-clock in milliseconds by 10,000 for
+average cores busy in a full window. Compare progress deltas within a stage
+or group. Eight-second user-cycle profiles at 49 Hz on phase changes and
+every ten minutes show symbols above 1%. Raw samples are discarded.
+Use resources.log alongside these windows for memory and disk activity.
+
+Findings from the chr2 pilots include [VCZ sample selection](https://github.com/tskit-dev/tsinfer/issues/1226),
+[duplicate ancestor construction](https://github.com/tskit-dev/tsinfer/issues/1227),
+[checkpoint volume](https://github.com/tskit-dev/tsinfer/issues/1228) and
+[Viterbi parent walks](https://github.com/tskit-dev/tsls/issues/40).
+The Viterbi profile used tsls 0.1.0a1. Recheck against main before tuning.
