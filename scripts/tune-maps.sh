@@ -4,9 +4,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 base=$(realpath ../rice-data/run/dev)
 tune="$base/tuning"
-for region in 2-left 3-right 3-left 2-right; do
-    grep -q 'complete exit=0' "$base/chr$region-t16/status"
-    test -s "$base/chr$region-t16/validation.json"
+for region in 2-left-t24 2-right-t40 3-left-t34 3-right-t30; do
+    grep -q 'complete exit=0' "$base/chr$region/status"
+    test -s "$base/chr$region/validation.json"
 done
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 score() {

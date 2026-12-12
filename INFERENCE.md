@@ -116,18 +116,25 @@ shared panel and the tuning inputs described below. This supersedes the
 pilot extrapolation in `continue-rice.sh`, which can select whole chromosomes.
 The queue uses the [RGAP centromere estimates](https://rice.uga.edu/annotation_pseudo_centromeres.shtml)
 as cuts and retains all coordinates. Each arm uses the pilot's default
-matching model, 16 threads, a 16 GiB matching cache and a 100 GiB systemd
-memory limit. Keep the queue log in `../rice-data/run/dev/arms.log`.
+matching model and a 16 GiB matching cache. On the 128-core VM the arms
+run concurrently, with one CPU set per arm sized roughly by record count.
+Each set stays on one NUMA node. The four systemd limits total 460 GiB,
+leaving about 33 GiB for the rest of the machine. Keep the queue log in
+`../rice-data/run/dev/arms.log`.
 
-| Run order | Inclusive region | Input records |
-|---|---|---:|
-| 2-left | 2:1-13600000 | 1,001,156 |
-| 3-right | 3:19400001-36413819 | 1,262,068 |
-| 3-left | 3:1-19400000 | 1,354,755 |
-| 2-right | 2:13600001-35937250 | 1,689,836 |
+| Arm | Inclusive region | Input records | CPUs | Threads | Memory limit |
+|---|---|---:|---|---:|---:|
+| 2-left | 2:1-13600000 | 1,001,156 | 0–23 | 24 | 96 GiB |
+| 2-right | 2:13600001-35937250 | 1,689,836 | 24–63 | 40 | 132 GiB |
+| 3-left | 3:1-19400000 | 1,354,755 | 64–97 | 34 | 120 GiB |
+| 3-right | 3:19400001-36413819 | 1,262,068 | 98–127 | 30 | 112 GiB |
+
+Output directories include the thread count, e.g. `chr2-left-t24`.
+Site statistics and site loading are largely serial. Expect higher CPU
+utilisation during ancestor bounds, ancestor construction and sample matching.
 
 An individual failure leaves its logs and checkpoints in place and the
-queue attempts the remaining arms. Only four successfully validated jobs
+other arms continue running. Only four successfully validated jobs
 unlock map tuning. A tree sequence retains the chromosome length even when
 its inferred ancestry covers a single arm. Check `sequence_intervals` in
 its metadata.
