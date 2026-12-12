@@ -55,7 +55,9 @@ def validate(out, panel):
     assert set(source["samples"].removeprefix("^").split(",")) == excluded
     columns = donor_columns(ts, store["sample_id"][:], excluded, out / "samples.tsv")
     intervals = ts.metadata["sequence_intervals"]
-    end = int(source["regions"].split("-")[-1])
+    start, end = map(int, source["regions"].split(":")[1].split("-"))
+    for left, right in intervals:
+        assert start <= left < right <= end + 1
     pos = store["variant_position"][:]
     n = np.searchsorted(pos, end, side="right")
     alleles = store["variant_allele"][:n].astype(object)

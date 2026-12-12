@@ -7,8 +7,17 @@ from pathlib import Path
 import numpy as np
 import zarr
 
+CENTROMERES = {"2": 13_600_000, "3": 19_400_000}
 
-def configure(store_path, panel_path, out, count):
+
+def arm_bounds(chrom, length, arm):
+    split = CENTROMERES[chrom]
+    if arm == "left":
+        return slice(1, split + 1)
+    return slice(split + 1, length + 1)
+
+
+def configure(store_path, panel_path, out, count, arm=None):
     store = zarr.open_group(store_path, mode="r")
     panel = json.loads(panel_path.read_text())
     excluded = panel["paired"] + panel["masked"]
@@ -17,11 +26,20 @@ def configure(store_path, panel_path, out, count):
     assert len(set(excluded)) == len(excluded) == 100
     assert set(excluded) <= set(ids)
     pos = store["variant_position"]
-    if count is None:
+    chrom = str(store["contig_id"][0])
+    first = 1
+    offset = 0
+    if arm is not None:
+        bounds = arm_bounds(chrom, int(store["contig_length"][0]), arm)
+        first = bounds.start
+        last = bounds.stop - 1
+        offset, stop = np.searchsorted(pos[:], [first, bounds.stop])
+        count = stop - offset
+    elif count is None:
         count = len(pos)
-    last = int(pos[count - 1])
-    chrom = store["contig_id"][0]
-    region = f"{chrom}:1-{last}"
+    if arm is None:
+        last = int(pos[count - 1])
+    region = f"{chrom}:{first}-{last}"
     selection = f"""path = "{store_path.resolve()}"
 regions = "{region}"
 include = 'TYPE="snp" & N_ALT=1'
@@ -55,9 +73,9 @@ sources = ["rice"]
 """
     print(region, count, "records", flush=True)
     (out / "run.toml").write_text(config)
-    complete = np.all(store["variant_AN"][:count] == 2 * len(ids))
-    for start in range(0, count, 1000):
-        sl = slice(start, min(start + 1000, count))
+    complete = np.all(store["variant_AN"][offset : offset + count] == 2 * len(ids))
+    for start in range(offset, offset + count, 1000):
+        sl = slice(start, min(start + 1000, offset + count))
         flags = store["call_genotype_phased"][sl]
         if not flags.all():
             calls = store["call_genotype"][sl][~flags]
@@ -72,9 +90,11 @@ def main():
     parser.add_argument("store", type=Path)
     parser.add_argument("panel", type=Path)
     parser.add_argument("out", type=Path)
-    parser.add_argument("--count", type=int)
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--count", type=int)
+    selection.add_argument("--arm", choices=["left", "right"])
     args = parser.parse_args()
-    configure(args.store, args.panel, args.out.resolve(), args.count)
+    configure(args.store, args.panel, args.out.resolve(), args.count, args.arm)
 
 
 if __name__ == "__main__":

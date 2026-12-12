@@ -15,7 +15,7 @@ bash scripts/run-inference.sh 2 10000 12
 bash scripts/run-inference.sh 2 100000 12
 ```
 
-The runner accepts chromosome, number of input records (or `full`) and thread
+The runner accepts chromosome, region (`left`, `right` or a prefix record count) and thread
 count. The input is the full bio2zarr VCZ with INFO/AA and phased genotypes,
 encoded with 1,000 variants and 1,000 samples per chunk in Zarr format 2.
 Run from the checkout with GNU time. Run `bash scripts/monitor.sh` separately
@@ -35,8 +35,8 @@ This screen cannot establish whether two accessions are synonyms.
 All stages use the same donor-only source. Regions include both endpoints.
 The runner selects one-bit encoding if all input allele counts indicate full
 calls, checks phase flags, and lets tsinfer determine inference sites. The
-matching cache is 256 MiB for 10K, 4 GiB for 100K–250K and 16 GiB for 500K or whole
-chromosomes. The full-chromosome cache is a projection from chunk dimensions.
+matching cache is 256 MiB for 10K, 4 GiB for 100K–250K and 16 GiB for 500K or chromosome
+arms. The arm cache is a projection from chunk dimensions.
 
 Each run creates a fresh directory under `../rice-data/run/dev`. Require
 `complete exit=0` in `status` and inspect `validation.json` before using
@@ -100,22 +100,69 @@ including flanks, is 52,819 bp. Expect one interval with the default
    the tradeoff with time-based checkpoints on larger runs. The 10K chunk
    cache recorded 45,239 hits and zero misses.
 
-## Scaling decision on this VM
+## Chromosome 2 scaling pilot
 
-Run `bash scripts/continue-rice.sh` after launching the 12-thread 100K job.
-The queue waits for validation, repeats the 10K job with four threads for
-comparison, then uses the default 16 threads for chromosome 2 and chromosome 3
-sequentially. The latter requires a successful chromosome 3 conversion status.
-Each queued run gets a 100 GiB systemd memory limit to leave room for the VM.
-A failure stops the queue for inspection. For the 100K fallback the validated
-chromosome 2 pilot is reused. Keep all data products local.
+The 100K prefix completed in 34m25s with 97,959 sites and 68,130 trees.
+All 3,709,707,330 called donor alleles agreed. The bounds pass took 222s
+and the ancestor output pass took 216s. Matching took 24m27s, including
+14m57s for the final sample group. Peak matching RSS was 7.7 GiB. GNU time
+reported about 42 GiB of writes during matching. The cache reported zero
+misses. The 4-thread comparison was cancelled before it finished.
 
-The scheduling heuristic fits a separate power law per stage to the 10K and
-100K wall times, assuming at least linear growth. It uses chromosome 2 as
-a proxy for both chromosomes. Prefer full chromosomes, then 500K and 250K
-record prefixes, with a 100K fallback. Use 48 hours per chromosome as a
-planning target. It does not kill a running job on a timer. Two observations,
-different cache sizes and concurrent conversion make long extrapolations
-uncertain. Inspect the logs for the actual number of intervals, time per
-stage and memory growth. A subset output covers only the recorded intervals,
-even when the tree sequence length is that of the whole chromosome.
+## Production queue
+
+Use `bash scripts/run-arms.sh` on this VM with both validated stores, the
+shared panel and the tuning inputs described below. This supersedes the
+pilot extrapolation in `continue-rice.sh`, which can select whole chromosomes.
+The queue uses the [RGAP centromere estimates](https://rice.uga.edu/annotation_pseudo_centromeres.shtml)
+as cuts and retains all coordinates. Each arm uses the pilot's default
+matching model, 16 threads, a 16 GiB matching cache and a 100 GiB systemd
+memory limit. Keep the queue log in `../rice-data/run/dev/arms.log`.
+
+| Run order | Inclusive region | Input records |
+|---|---|---:|
+| 2-left | 2:1-13600000 | 1,001,156 |
+| 3-right | 3:19400001-36413819 | 1,262,068 |
+| 3-left | 3:1-19400000 | 1,354,755 |
+| 2-right | 2:13600001-35937250 | 1,689,836 |
+
+An individual failure leaves its logs and checkpoints in place and the
+queue attempts the remaining arms. Only four successfully validated jobs
+unlock map tuning. A tree sequence retains the chromosome length even when
+its inferred ancestry covers a single arm. Check `sequence_intervals` in
+its metadata.
+
+## Imputation criterion for map tuning
+
+The experiment reuses the 100K chromosome 2 pilot's donor ancestors.
+Match both ancestors and samples with a uniform rate of 1.519 Morgans per
+35,937,250 bp or a variable map scaled by 0.1, 1 or 10. Use the already
+validated default result as the fifth treatment. Keep the same mismatch
+setting. Each rematch has its own checkpoint directory and must pass
+the complete donor validation before scoring.
+
+The provisional map distributes [151.9 cM from the RGP linkage map](https://dbarchive.biosciencedbc.jp/data/rgp-gmap/LATEST/)
+in proportion to [rice NAM recombination events](https://doi.org/10.6084/m9.figshare.31881931)
+in 300 kb windows. This combines two populations and assumes compatible
+physical coordinates. Treat the scale as experimental. Preserve the reference
+assembly and raw event file checksums when comparing results.
+
+Prepare the isolated imputation environment and inputs before starting the queue.
+
+```bash
+tune=../rice-data/run/dev/tuning
+mkdir -p "$tune"
+curl -fL https://ndownloader.figshare.com/files/63259903 -o "$tune/recombination_samples.txt"
+curl -fL https://www.ricediversity.org/data/sets_hydra/HDRA-G6-4-SNP-MAP.tar.gz -o "$tune/markers.tar.gz"
+uv venv work/impute-env --python 3.12
+uv pip install --python work/impute-env/bin/python 'tsls @ git+https://github.com/jeromekelleher-bot/tsls@dddf1e81408a6c7e7e644a08794a6f170c42dde2' tskit==1.0.4 zarr==3.4.2
+```
+
+Expose only the 1,803 phased WGS sites matching HDRA position, REF and ALT
+for the 50 extra held-out diploids. Sum the two posterior ALT probabilities
+from the prototype's tree-node copying model at each site. Hold the imputation
+parameters fixed at the previously calibrated values. Rank by diploid ALT
+dosage RMSE over the remaining 96,156 sites in `tuning/ranking.csv`, with
+RMSE on target-variable sites as a secondary metric. This measures a phased,
+error-free marker scenario. Reserve the 50 real HDRA pairs for independent
+evaluation of the chosen model on actual array calls.

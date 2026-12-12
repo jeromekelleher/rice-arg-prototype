@@ -19,12 +19,16 @@ step() {
     /usr/bin/time -v -o "$out/$stage.time" uv run "$@"
 }
 args=()
-if [[ $size != full ]]; then args=(--count "$size"); fi
+case "$size" in
+    left|right) args=(--arm "$size") ;;
+    full) ;;
+    *) args=(--count "$size") ;;
+esac
 cfg="$out/run.toml"
 step configure python scripts/infer_rice.py "$data/chr$chrom.vcz" "$base/panel.json" "$out" "${args[@]}"
 step ancestors tsinfer infer-ancestors "$cfg" -v --progress -t "$threads" --genotype-encoding "$(cat "$out/encoding")"
 cache=256
-if [[ $size == full ]] || ((size > 250000)); then
+if [[ $size == full || $size == left || $size == right ]] || ((size > 250000)); then
     cache=16384
 elif ((size > 10000)); then
     cache=4096
