@@ -194,6 +194,7 @@ Use resources.log alongside these windows for memory and disk activity.
 
 Findings from the chr2 pilots include [VCZ sample selection](https://github.com/tskit-dev/tsinfer/issues/1226),
 [duplicate ancestor construction](https://github.com/tskit-dev/tsinfer/issues/1227),
+[one-bit allele counting](https://github.com/tskit-dev/tsinfer/issues/1229),
 [checkpoint volume](https://github.com/tskit-dev/tsinfer/issues/1228) and
 [Viterbi parent walks](https://github.com/tskit-dev/tsls/issues/40).
 The Viterbi profile used tsls 0.1.0a1. Recheck against main before tuning.
