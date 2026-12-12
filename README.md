@@ -1,5 +1,7 @@
 # Rice ARG prototype
 
+See [development tsinfer runs](INFERENCE.md) for donor-only ARG inference and performance measurements.
+
 Use a pre-existing rice tree sequence to impute SNP-array genotypes and place new haplotypes into its trees. The [experiment report](REPORT.md) gives the benchmark design, results and limitations. The [accuracy table](results/accuracy.csv) contains metrics at WGS sites absent from the array. The original tsinfer inference and HDRA conversion scripts are archived under [provenance](provenance/).
 
 ## Inputs and environments
