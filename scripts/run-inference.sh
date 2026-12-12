@@ -22,9 +22,9 @@ args=()
 if [[ $size != full ]]; then args=(--count "$size"); fi
 cfg="$out/run.toml"
 step configure python scripts/infer_rice.py "$data/chr$chrom.vcz" "$base/panel.json" "$out" "${args[@]}"
-step ancestors tsinfer infer-ancestors "$cfg" -v -t "$threads" --genotype-encoding "$(cat "$out/encoding")"
+step ancestors tsinfer infer-ancestors "$cfg" -v --progress -t "$threads" --genotype-encoding "$(cat "$out/encoding")"
 cache=256
-if [[ $size == full ]]; then
+if [[ $size == full ]] || ((size > 250000)); then
     cache=16384
 elif ((size > 10000)); then
     cache=4096

@@ -10,6 +10,7 @@ import tskit
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import check_rice
 import panel
+import scale_up
 
 
 class TestPanel:
@@ -64,3 +65,14 @@ class TestSampleMap:
     def test_excluded_target(self, tree, tmp_path):
         with pytest.raises(AssertionError):
             check_rice.donor_columns(tree, ["A", "X", "B"], {"B"}, tmp_path / "ids")
+
+
+class TestScheduling:
+    def test_timing(self, tmp_path):
+        path = tmp_path / "stage.time"
+        path.write_text("Elapsed (wall clock) time (h:mm:ss or m:ss): 1:02:03.5\n")
+        assert scale_up.seconds(path) == 3723.5
+
+    def test_extrapolation(self):
+        assert scale_up.estimate(10, 1000, 5) == 25000
+        assert scale_up.estimate(10, 20, 5) == 100

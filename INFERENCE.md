@@ -35,7 +35,7 @@ This screen cannot establish whether two accessions are synonyms.
 All stages use the same donor-only source. Regions include both endpoints.
 The runner selects one-bit encoding if all input allele counts indicate full
 calls, checks phase flags, and lets tsinfer determine inference sites. The
-matching cache is 256 MiB for 10K, 4 GiB for 100K and 16 GiB for whole
+matching cache is 256 MiB for 10K, 4 GiB for 100K–250K and 16 GiB for 500K or whole
 chromosomes. The full-chromosome cache is a projection from chunk dimensions.
 
 Each run creates a fresh directory under `../rice-data/run/dev`. Require
@@ -99,3 +99,23 @@ including flanks, is 52,819 bp. Expect one interval with the default
    of filesystem output during matching for a 17 MB matched file. Measure
    the tradeoff with time-based checkpoints on larger runs. The 10K chunk
    cache recorded 45,239 hits and zero misses.
+
+## Scaling decision on this VM
+
+Run `bash scripts/continue-rice.sh` after launching the 12-thread 100K job.
+The queue waits for validation, repeats the 10K job with four threads for
+comparison, then runs the selected size on chromosome 2 and chromosome 3
+sequentially. The latter requires a successful chromosome 3 conversion status.
+Each queued run gets a 100 GiB systemd memory limit to leave room for the VM.
+A failure stops the queue for inspection. For the 100K fallback the validated
+chromosome 2 pilot is reused. Keep all data products local.
+
+The scheduling heuristic fits a separate power law per stage to the 10K and
+100K wall times, assuming at least linear growth. It uses chromosome 2 as
+a proxy for both chromosomes. Prefer full chromosomes, then 500K and 250K
+record prefixes, with a 100K fallback. Use 48 hours per chromosome as a
+planning target. It does not kill a running job on a timer. Two observations,
+different cache sizes and concurrent conversion make long extrapolations
+uncertain. Inspect the logs for the actual number of intervals, time per
+stage and memory growth. A subset output covers only the recorded intervals,
+even when the tree sequence length is that of the whole chromosome.
