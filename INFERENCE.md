@@ -134,45 +134,90 @@ Site statistics and site loading are largely serial. Expect higher CPU
 utilisation during ancestor bounds, ancestor construction and sample matching.
 
 An individual failure leaves its logs and checkpoints in place and the
-other arms continue running. Only four successfully validated jobs
-unlock map tuning. A tree sequence retains the chromosome length even when
-its inferred ancestry covers a single arm. Check `sequence_intervals` in
-its metadata.
+other arms continue running. A tree sequence retains the chromosome length
+even when its inferred ancestry covers a single arm. Check
+`sequence_intervals` in its metadata.
 
-## Imputation criterion for map tuning
+## Sample rematching and imputation with tsls 0.1.0a2
 
-The experiment reuses the 100K chromosome 2 pilot's donor ancestors.
-Match both ancestors and samples with a uniform rate of 1.519 Morgans per
-35,937,250 bp or a variable map scaled by 0.1, 1 or 10. Use the already
-validated default result as the fifth treatment. Keep the same mismatch
-setting. Each rematch has its own checkpoint directory and must pass
-the complete donor validation before scoring.
-
-The provisional map distributes [151.9 cM from the RGP linkage map](https://dbarchive.biosciencedbc.jp/data/rgp-gmap/LATEST/)
-in proportion to [rice NAM recombination events](https://doi.org/10.6084/m9.figshare.31881931)
-in 300 kb windows. This combines two populations and assumes compatible
-physical coordinates. Treat the scale as experimental. Preserve the reference
-assembly and raw event file checksums when comparing results.
-
-Prepare the isolated imputation environment and inputs before starting the queue.
+The running baselines keep their original tsinfer and tsls 0.1.0a1 environment.
+Use a separate checkout and environment for subsequent experiments. The
+pinned tsinfer commit contains the tsls API migration. The existing
+`run-arms.sh` calls the tuning queue when all arms validate. The queue
+can also start earlier and uses a lock to avoid running twice.
 
 ```bash
-tune=../rice-data/run/dev/tuning
-mkdir -p "$tune"
+base=$(realpath ../rice-data/run/dev)
+tune="$base/tuning"
+mkdir -p "$tune/a2" work
 curl -fL https://ndownloader.figshare.com/files/63259903 -o "$tune/recombination_samples.txt"
 curl -fL https://www.ricediversity.org/data/sets_hydra/HDRA-G6-4-SNP-MAP.tar.gz -o "$tune/markers.tar.gz"
-uv venv work/impute-env --python 3.12
-uv pip install --python work/impute-env/bin/python 'tsls @ git+https://github.com/jeromekelleher-bot/tsls@dddf1e81408a6c7e7e644a08794a6f170c42dde2' tskit==1.0.4 zarr==3.4.2
+git -C ../../tskit-dev/tsinfer fetch upstream
+git -C ../../tskit-dev/tsinfer worktree add --detach "$PWD/work/tsinfer-a2" 9ac3d2ccad187e03ead1e3b7b3b94ea92548bfba
+git -C work/tsinfer-a2 submodule update --init --recursive
+uv venv work/a2 --python 3.12
+uv pip install --python work/a2/bin/python -e work/tsinfer-a2 tsls==0.1.0a2 tskit==1.0.4 zarr==3.4.2 vcztools==0.2.0 pytest
+uv run --no-project --python work/a2/bin/python python scripts/map_trials.py "$base"
 ```
 
-Expose only the 1,803 phased WGS sites matching HDRA position, REF and ALT
-for the 50 extra held-out diploids. Sum the two posterior ALT probabilities
-from the prototype's tree-node copying model at each site. Hold the imputation
-parameters fixed at the previously calibrated values. Rank by diploid ALT
-dosage RMSE over the remaining 96,156 sites in `tuning/ranking.csv`, with
-RMSE on target-variable sites as a secondary metric. This measures a phased,
-error-free marker scenario. Reserve the 50 real HDRA pairs for independent
-evaluation of the chosen model on actual array calls.
+Start retention while all four baseline runners are active and before
+any sample group finishes. It links the final ancestor checkpoint and
+job list into each arm's `ancestor-checkpoint/` before rotation. The
+group IDs in these scripts are specific to these input panels and builds.
+The profile script requires noninteractive sudo for perf.
+
+```bash
+tmux new-session -d -s rice-save 'bash scripts/retain-ancestors.sh >work/retain.log 2>&1'
+tmux new-session -d -s rice-a2 'bash scripts/tune-maps.sh >../rice-data/run/dev/tuning/a2/queue.log 2>&1'
+tmux new-session -d -s rice-assess 'bash scripts/assess-arms.sh >../rice-data/run/dev/tuning/a2/assessment.log 2>&1'
+uv run --no-project --python work/a2/bin/python python scripts/panel_trials.py "$base/chr2-100000-t12" "$tune/queries.npz" "$tune/a2/baseline-grid" --thread
+```
+
+### Choosing a map
+
+Match the existing chr2 100K pilot ancestors once under a2, stopping before
+group 4183. Branch that checkpoint five ways. Change only the rice sample
+recombination parameter, keeping the mismatch setting fixed. Compare
+default, uniform and the NAM map at 0.1, 1 and 10 times its provisional scale.
+Every arm and treatment has its own output and checkpoint directory.
+Validate every called donor allele before scoring.
+
+For the variable maps, distribute the [RGP linkage lengths](https://dbarchive.biosciencedbc.jp/data/rgp-gmap/LATEST/rgp_gmap_main.zip)
+(151.9 cM for chr2 and 166.8 cM for chr3, error detection on)
+in proportion to [rice NAM recombination events](https://doi.org/10.6084/m9.figshare.31881931)
+in 300 kb windows. This combines two populations and assumes compatible
+physical coordinates. The uniform treatment uses each chromosome's
+own total length. Treat the scale as experimental.
+
+For 50 held-out WGS diploids expose only the 1,803 phased sites matching
+HDRA position, REF and ALT. Sum the two posterior ALT probabilities
+per site. Fix the imputation parameters at the previously calibrated values.
+Rank by dosage RMSE on the remaining 96,156 sites in
+`tuning/a2/ranking.csv`. The table also gives RMSE at target-variable sites.
+Once the ranking is complete, each validated arm can independently start
+its sample-only rerun from its retained ancestor group. If default wins,
+this tests the a2 migration at default settings. The full-arm comparison
+includes the version change as well as any change in map.
+
+### Imputation and threading
+
+On the original and selected pilot panels, sweep three copying rates
+and three emission errors using the tree-node model. Also test all-node
+and conserving models at the previous calibration. Read `settings.csv`
+in `baseline-grid/` and `selected-grid/`. Compare frozen-panel paths to
+five successive batches of ten, with and without posterior guidance,
+using three seeded orders. Each new pair of nodes must decode to its
+intended haplotypes, with edits only at observed markers. Record the
+hard dosage RMSE, peer attachments, corrections and segment counts in
+`threading.csv`. An order sensitivity check is useful when previous targets
+become donors.
+
+The assessment queue applies the selected pilot imputation settings to
+both validated panels of each complete arm using identical masked targets.
+Per-individual dosage arrays and `comparison.json` are under
+`tuning/a2/arms/<winner>/<arm>/assessment/<setting>/`. This measures transfer
+across genomic regions on the tuning individuals. Reserve the 50 real
+HDRA/WGS pairs for independent evaluation. All raw results remain on the VM.
 
 ## Throughput profiles
 

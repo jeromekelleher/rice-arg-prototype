@@ -21,13 +21,14 @@ def check_digest(path, expected):
         assert hashlib.file_digest(f, "sha256").hexdigest() == expected
 
 
-def write_map(path, events, scale):
-    edges = np.append(np.arange(0, LENGTH, 300_000), LENGTH)
+def write_map(path, events, scale, chrom=2):
+    length, total_cm = {2: (LENGTH, TOTAL_CM), 3: (36_413_819, 166.8)}[chrom]
+    edges = np.append(np.arange(0, length, 300_000), length)
     counts = np.histogram(events, edges)[0]
     assert counts.sum() == len(events) and counts.min() > 0
-    cm = np.r_[0, counts.cumsum()] * (scale * TOTAL_CM / len(events))
+    cm = np.r_[0, counts.cumsum()] * (scale * total_cm / len(events))
     rates = np.r_[np.diff(cm) * 1e6 / np.diff(edges), 0]
-    table = np.column_stack((np.full(len(edges), 2), edges, rates, cm))
+    table = np.column_stack((np.full(len(edges), chrom), edges, rates, cm))
     np.savetxt(
         path,
         table,
@@ -37,12 +38,13 @@ def write_map(path, events, scale):
     )
 
 
-def marker_mask(path, pos, alleles):
+def marker_mask(path, pos, alleles, chromosome=2):
+    contig = f"Chr{chromosome}".encode()
     markers = set()
     with tarfile.open(path) as archive:
         for line in archive.extractfile(HDRA):
             _, chrom, bp, ref, alt, _ = line.split()
-            if chrom == b"Chr2" and int(bp) <= pos[-1]:
+            if chrom == contig and int(bp) <= pos[-1]:
                 markers.add((int(bp), ref.decode(), alt.decode()))
     return np.array(
         [(p, ref, alt) in markers for p, (ref, alt) in zip(pos, alleles, strict=True)]
