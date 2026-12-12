@@ -104,7 +104,7 @@ including flanks, is 52,819 bp. Expect one interval with the default
 
 Run `bash scripts/continue-rice.sh` after launching the 12-thread 100K job.
 The queue waits for validation, repeats the 10K job with four threads for
-comparison, then runs the selected size on chromosome 2 and chromosome 3
+comparison, then uses the default 16 threads for chromosome 2 and chromosome 3
 sequentially. The latter requires a successful chromosome 3 conversion status.
 Each queued run gets a 100 GiB systemd memory limit to leave room for the VM.
 A failure stops the queue for inspection. For the 100K fallback the validated

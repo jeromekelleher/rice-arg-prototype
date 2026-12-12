@@ -5,7 +5,7 @@ data=$(realpath ../rice-data)
 base="$data/run/dev"
 chrom=$1
 size=$2
-threads=${3:-12}
+threads=${3:-16}
 out="$base/chr$chrom-$size-t$threads"
 mkdir "$out"
 exec >>"$out/run.log" 2>&1

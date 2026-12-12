@@ -17,9 +17,9 @@ size=$(uv run python scripts/scale_up.py "$base")
 echo "$(date -u -Is) Selected $size"
 infer 2 10000 4
 if [[ $size != 100000 ]]; then
-    infer 2 "$size" 12
+    infer 2 "$size"
 fi
 wait_validated ../rice-data/run/conversion/chr3
 uv run python scripts/check_gaps.py ../rice-data/chr3.vcz
-infer 3 "$size" 12
+infer 3 "$size"
 echo "$(date -u -Is) Complete"
