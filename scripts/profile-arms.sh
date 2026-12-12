@@ -21,11 +21,19 @@ profile_arm() {
             esac
             echo "$(date -u -Is) pid=$pid $phase $progress"
             if [[ $phase != "$last_phase" || $SECONDS -ge $next_profile ]]; then
-                sudo -n perf record -q -p "$pid" -e cycles:u -F 49 -o - -- sleep 8 |
-                    perf report -i - --stdio --percent-limit 1 --no-children |
-                    grep -E '^ *[0-9]+\.[0-9]+%' || true
-                last_phase=$phase
-                next_profile=$((SECONDS + 600))
+                # Streaming perf headers can fail with many worker threads.
+                local scratch
+                scratch=$(mktemp -d)
+                if sudo -n perf record -p "$pid" -e cycles:u -F 49 -o "$scratch/perf.data" -- sleep 8 &&
+                    sudo -n perf report -i "$scratch/perf.data" --stdio --percent-limit 1 --no-children |
+                        grep -E '^ *[0-9]+\.[0-9]+%'; then
+                    last_phase=$phase
+                    next_profile=$((SECONDS + 600))
+                fi
+                if [[ -f $scratch/perf.data ]]; then
+                    unlink "$scratch/perf.data"
+                fi
+                rmdir "$scratch"
             fi
             sudo -n perf stat -x, -p "$pid" -e "$events" -- sleep 10 || true
             break
