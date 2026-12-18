@@ -56,6 +56,14 @@ def eligible_view(ts, child_time):
     return view, new_to_old
 
 
+def edit_time(ts, site, child_time):
+    """Preserve the site-specific known or unknown mutation time convention."""
+    mutations = ts.site(int(site)).mutations
+    if mutations and not tskit.is_unknown_time(mutations[0].time):
+        return child_time
+    return tskit.UNKNOWN_TIME
+
+
 def thread_batch(
     ts,
     original,
@@ -92,13 +100,13 @@ def thread_batch(
         hard = []
         previous = None
         for hap in range(2):
-            h = phase[i, hap]
+            h = phase[i][hap]
             # Two homologs can have identical array evidence in these inbred lines.
             if precomputed is not None:
                 path = precomputed[i][hap]
             elif (
                 hap
-                and np.array_equal(h, phase[i, 0])
+                and np.array_equal(h, phase[i][0])
                 and (mode != "guided" or np.array_equal(hap_p[i, 0], hap_p[i, 1]))
             ):
                 path = previous
@@ -153,6 +161,7 @@ def thread_batch(
             tables.mutations.add_row(
                 site=site,
                 node=added[-2 + hap],
+                time=edit_time(ts, site, child_time),
                 derived_state=alleles[site, target[hap, site]],
             )
             stats["corrections"] += 1
@@ -169,7 +178,7 @@ def thread_batch(
 
 
 def decode(ts, nodes, alleles, *, isolated_as_missing=True):
-    bases = ("A", "C", "G", "T")
+    bases = tuple(np.unique(alleles))
     alt = np.array([bases.index(x) for x in alleles[:, 1]])
     g = ts.genotype_matrix(
         samples=nodes, alleles=bases, isolated_as_missing=isolated_as_missing

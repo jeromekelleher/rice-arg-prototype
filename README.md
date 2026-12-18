@@ -2,6 +2,8 @@
 
 See the [experiment summary](SUMMARY.md) for the main results, limitations and current direction.
 
+See [unphased threading results](results/threading/README.md) for whole-graph sampling, replay and joint predictions for up to 50 accessions.
+
 See [terminal mutation inheritance](diploid/TERMINAL.md) for singleton placement and dosage calibration.
 
 See [where inference loses accuracy](diploid/INFERENCE.md) for topology, unary ancestry and phase diagnostics.

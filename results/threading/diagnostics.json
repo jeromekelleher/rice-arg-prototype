@@ -1,0 +1,328 @@
+{
+  "exact_endpoint_agreement": 0.033617714386633836,
+  "exact_log_evidence": -2.2054403314914137,
+  "chains": [
+    {
+      "seed": 0,
+      "method": "exact",
+      "endpoint": 0.037109375000000035,
+      "donor_match": 0.0,
+      "log_evidence": -2.205440331491414,
+      "ess": 1023.9999999999973
+    },
+    {
+      "seed": 0,
+      "method": "links",
+      "endpoint": 0.038599055381024476,
+      "donor_match": 0.0,
+      "log_evidence": -2.2163776388722143,
+      "ess": 936.0609422147412
+    },
+    {
+      "seed": 0,
+      "method": "gibbs",
+      "endpoint": 0.0419921875,
+      "donor_match": 0.0,
+      "log_evidence": null,
+      "ess": null
+    },
+    {
+      "seed": 1,
+      "method": "exact",
+      "endpoint": 0.027343750000000024,
+      "donor_match": 0.0,
+      "log_evidence": -2.205440331491414,
+      "ess": 1023.9999999999973
+    },
+    {
+      "seed": 1,
+      "method": "links",
+      "endpoint": 0.023918321423958527,
+      "donor_match": 0.0,
+      "log_evidence": -2.215182788343399,
+      "ess": 978.6353114157403
+    },
+    {
+      "seed": 1,
+      "method": "gibbs",
+      "endpoint": 0.0009765625,
+      "donor_match": 0.0,
+      "log_evidence": null,
+      "ess": null
+    },
+    {
+      "seed": 2,
+      "method": "exact",
+      "endpoint": 0.020507812500000017,
+      "donor_match": 0.0,
+      "log_evidence": -2.205440331491414,
+      "ess": 1023.9999999999973
+    },
+    {
+      "seed": 2,
+      "method": "links",
+      "endpoint": 0.03182106153969223,
+      "donor_match": 0.0010057273638127942,
+      "log_evidence": -2.184748960023043,
+      "ess": 672.7174860067593
+    },
+    {
+      "seed": 2,
+      "method": "gibbs",
+      "endpoint": 0.001953125,
+      "donor_match": 0.0,
+      "log_evidence": null,
+      "ess": null
+    },
+    {
+      "seed": 3,
+      "method": "exact",
+      "endpoint": 0.028320312500000024,
+      "donor_match": 0.0,
+      "log_evidence": -2.205440331491414,
+      "ess": 1023.9999999999973
+    },
+    {
+      "seed": 3,
+      "method": "links",
+      "endpoint": 0.030704529204017936,
+      "donor_match": 2.764423209239804e-06,
+      "log_evidence": -2.1948555819438393,
+      "ess": 709.1714248045766
+    },
+    {
+      "seed": 3,
+      "method": "gibbs",
+      "endpoint": 0.0048828125,
+      "donor_match": 0.0,
+      "log_evidence": null,
+      "ess": null
+    }
+  ],
+  "cohort": [
+    {
+      "seed": 0,
+      "threshold": 0,
+      "min_ess": 16.742930484536977,
+      "resamples": 0,
+      "roots": 64,
+      "scores": {
+        "rmse": 0.3405998236812505,
+        "links": 17,
+        "switches": 0.058823529411764705,
+        "joint": {
+          "pair": 0.4025121459362237,
+          "group": 1.1380780402364123,
+          "coverage": 0.75,
+          "variance": 2.306642205951213,
+          "sharing": 0.6198967282393855,
+          "tract": 3094.0834412793
+        },
+        "independent": {
+          "pair": 0.4017047304095644,
+          "group": 1.158203125,
+          "coverage": 0.75,
+          "variance": 1.09722900390625,
+          "sharing": 0.5003945707070707,
+          "tract": 2475.1666666666665
+        }
+      }
+    },
+    {
+      "seed": 0,
+      "threshold": 0.5,
+      "min_ess": 28.88501609097805,
+      "resamples": 1,
+      "roots": 46,
+      "scores": {
+        "rmse": 0.3553947213957719,
+        "links": 17,
+        "switches": 0.058823529411764705,
+        "joint": {
+          "pair": 0.4285537165091453,
+          "group": 1.1513982030243484,
+          "coverage": 0.75,
+          "variance": 2.628547805903949,
+          "sharing": 0.622388651725925,
+          "tract": 3096.7877773431437
+        },
+        "independent": {
+          "pair": 0.43663810961174243,
+          "group": 1.208984375,
+          "coverage": 0.5,
+          "variance": 1.1390380859375,
+          "sharing": 0.4973563762626263,
+          "tract": 2477.6616950757575
+        }
+      }
+    },
+    {
+      "seed": 1,
+      "threshold": 0,
+      "min_ess": 22.43376180754329,
+      "resamples": 0,
+      "roots": 64,
+      "scores": {
+        "rmse": 0.31771724167992405,
+        "links": 17,
+        "switches": 0.058823529411764705,
+        "joint": {
+          "pair": 0.3695082660046875,
+          "group": 1.1320601269088584,
+          "coverage": 0.5,
+          "variance": 1.285573072167145,
+          "sharing": 0.5988706808402213,
+          "tract": 2947.4944762078458
+        },
+        "independent": {
+          "pair": 0.3725382486979167,
+          "group": 1.1907958984375,
+          "coverage": 0.5,
+          "variance": 0.869873046875,
+          "sharing": 0.4991714015151515,
+          "tract": 2482.294034090909
+        }
+      }
+    },
+    {
+      "seed": 1,
+      "threshold": 0.5,
+      "min_ess": 29.59975284236741,
+      "resamples": 1,
+      "roots": 38,
+      "scores": {
+        "rmse": 0.3219459156722857,
+        "links": 17,
+        "switches": 0.058823529411764705,
+        "joint": {
+          "pair": 0.36991417053768816,
+          "group": 1.1618835495012485,
+          "coverage": 0.5,
+          "variance": 1.4593695835114593,
+          "sharing": 0.6023032990357349,
+          "tract": 2962.859316621367
+        },
+        "independent": {
+          "pair": 0.3688317501183712,
+          "group": 1.2523193359375,
+          "coverage": 0.5,
+          "variance": 0.8079833984375,
+          "sharing": 0.4986781881313132,
+          "tract": 2480.167850378788
+        }
+      }
+    },
+    {
+      "seed": 2,
+      "threshold": 0,
+      "min_ess": 22.964068505183768,
+      "resamples": 0,
+      "roots": 64,
+      "scores": {
+        "rmse": 0.3608520259241222,
+        "links": 17,
+        "switches": 0.058823529411764705,
+        "joint": {
+          "pair": 0.44218232246796485,
+          "group": 1.1849511056965336,
+          "coverage": 0.75,
+          "variance": 1.9094547696837472,
+          "sharing": 0.5947879570130037,
+          "tract": 2952.8129890890564
+        },
+        "independent": {
+          "pair": 0.4337158203125,
+          "group": 1.2493896484375,
+          "coverage": 0.25,
+          "variance": 0.8961181640625,
+          "sharing": 0.50814788510101,
+          "tract": 2516.187736742424
+        }
+      }
+    },
+    {
+      "seed": 2,
+      "threshold": 0.5,
+      "min_ess": 26.672035177246144,
+      "resamples": 1,
+      "roots": 35,
+      "scores": {
+        "rmse": 0.3550797195675192,
+        "links": 17,
+        "switches": 0.058823529411764705,
+        "joint": {
+          "pair": 0.43334177855283684,
+          "group": 1.1464040224535532,
+          "coverage": 0.5,
+          "variance": 1.5166675514619437,
+          "sharing": 0.5877334124832589,
+          "tract": 2919.046222327305
+        },
+        "independent": {
+          "pair": 0.4329870975378788,
+          "group": 1.2391357421875,
+          "coverage": 0.25,
+          "variance": 0.8970947265625,
+          "sharing": 0.5118765782828283,
+          "tract": 2523.0082859848485
+        }
+      }
+    },
+    {
+      "seed": 3,
+      "threshold": 0,
+      "min_ess": 18.525875890388225,
+      "resamples": 0,
+      "roots": 64,
+      "scores": {
+        "rmse": 0.38100529629329444,
+        "links": 17,
+        "switches": 0.058823529411764705,
+        "joint": {
+          "pair": 0.4822013089119004,
+          "group": 1.196143807055018,
+          "coverage": 0.75,
+          "variance": 2.5383768429715974,
+          "sharing": 0.6010977667720688,
+          "tract": 2953.5751615234776
+        },
+        "independent": {
+          "pair": 0.49324636748342804,
+          "group": 1.27685546875,
+          "coverage": 0.0,
+          "variance": 1.17657470703125,
+          "sharing": 0.5019925820707072,
+          "tract": 2494.2388731060605
+        }
+      }
+    },
+    {
+      "seed": 3,
+      "threshold": 0.5,
+      "min_ess": 26.057337419416722,
+      "resamples": 1,
+      "roots": 38,
+      "scores": {
+        "rmse": 0.3777132886739669,
+        "links": 17,
+        "switches": 0.058823529411764705,
+        "joint": {
+          "pair": 0.47226904372518075,
+          "group": 1.1767172904144423,
+          "coverage": 0.75,
+          "variance": 2.454731164099238,
+          "sharing": 0.5971543696766712,
+          "tract": 2932.79907049662
+        },
+        "independent": {
+          "pair": 0.4825790867660985,
+          "group": 1.2762451171875,
+          "coverage": 0.0,
+          "variance": 1.1966552734375,
+          "sharing": 0.5014204545454546,
+          "tract": 2478.460700757576
+        }
+      }
+    }
+  ]
+}
